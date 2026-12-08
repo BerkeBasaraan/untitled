@@ -127,6 +127,7 @@
 </svg>
 
 <script src="script.js"></script>
+<script src="ses/ses.js" onerror="window.VOICE=null"></script>
 <script>
 const TAU = Math.PI * 2;
 const W = k => TAU * k / 18;   // yavaş, doğal salınımlar
@@ -286,7 +287,7 @@ const LEAD = 2.0, GAP = 0.35, TAIL = 2.5, PAUSE = 0.24;
 const estDur = txt => Math.max(1.6, txt.split(/\s+/).length / 2.3 + 0.4);
 let cursor = LEAD;
 const LINES = SCRIPT.map((l, n) => {
-  const D = l.dur || estDur(l.text);
+  const D = (window.VOICE && VOICE.dur[n]) || l.dur || estDur(l.text);
   const parts = l.text.split(/(?<=[,.!?:;])\s+|\s+–\s+/).filter(Boolean);
   const total = parts.reduce((a, s) => a + s.length, 0);
   let acc = 0;
@@ -298,6 +299,14 @@ const LINES = SCRIPT.map((l, n) => {
 const T = cursor - GAP + TAIL;
 window.TIMELINE = { T, lines: LINES.map(l => ({ n: l.n, speaker: l.s, start: +l.start.toFixed(2), end: +l.end.toFixed(2), panel: l.panel, laugh: l.laugh, text: l.text })), presenters: window.PRESENTERS };
 
+// gerçek ses varsa ağız açıklığı ses zarfından (30 örnek/sn)
+function voiceEnv(n, u) {
+  const e = window.VOICE && VOICE.env[n];
+  if (!e) return null;
+  const x = u * 30, j = Math.floor(x);
+  if (j < 0 || j >= e.length) return 0;
+  return lerp(e[j], e[Math.min(j + 1, e.length - 1)], x - j);
+}
 function lineAt(t) {
   let k = 0;
   for (let j = 0; j < LINES.length; j++) if (LINES[j].start <= t) k = j;
@@ -484,12 +493,14 @@ function renderAt(t) {
 
     // ağız: hece ritmi (~5.6 açılış/sn) + düzensizlik
     const flap = Math.abs(Math.sin(TAU * 2.8 * t + i)) * (0.6 + 0.4 * Math.sin(TAU * 0.9 * t + 1.3 * i));
-    $('mouth' + i).setAttribute('ry', (3 + 15 * talk * flap).toFixed(2));
+    const ve = i === s && speaking ? voiceEnv(line.n, u) : null;
+    const open = ve === null ? talk * flap : ve;
+    $('mouth' + i).setAttribute('ry', (3 + 15 * open).toFixed(2));
     $('mouth' + i).setAttribute('opacity', (1 - laugh).toFixed(3));
     const sm = $('smile' + i), sq = 0.85 + 0.2 * Math.abs(Math.sin(TAU * 4.5 * t + i));
     sm.setAttribute('opacity', laugh.toFixed(3));
     sm.setAttribute('transform', `translate(0,${c.mouthY}) scale(1,${sq.toFixed(3)}) translate(0,${-c.mouthY})`);
-    $('mouth' + i).setAttribute('rx', (c.mouthRx - 3 * talk * flap).toFixed(2));
+    $('mouth' + i).setAttribute('rx', (c.mouthRx - 3 * open).toFixed(2));
 
     // jest kolu: konuşurken kalkar; kısa repliklerde daha az
     const armT = active * (D > 2.5 ? 1 : 0.6);
