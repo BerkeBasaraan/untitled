@@ -66,11 +66,14 @@
     : { s: 0, text: `${CALL[p]}, kritik verileri senden alalım.` };
 
   const L = [];
-  const add = (s, text, panel) => L.push({ s, text, panel });
+  const add = (s, text, panel, laugh) => L.push({ s, text, panel, laugh: !!laugh });
 
   // AÇILIŞ
   add(0, "İyi akşamlar, Maç Masası'na hoş geldiniz! Şampiyonlar Ligi'nde altıncı hafta var. Dokuz maçın içinden en sağlam gördüğümüz üç maçı seçtik.", { type: 'intro' });
   add(1, 'Hoş bulduk. Baştan söyleyeyim: futbolda garanti yoktur. Biz ihtimali en yüksek olanları konuşacağız.', { type: 'intro' });
+  add(2, "Hocam garanti yok diyorsunuz ama geçen hafta 'bu maç kesin' diye masaya vurdunuz, çay bardağı devrildi.", { type: 'intro' }, true);
+  add(1, 'O masa zaten sallanıyordu evladım. Bardak kendi düştü.', { type: 'intro' }, true);
+  add(0, 'Hah, klasik. Tamam beyler, konuya dönelim. Ozan, başlat bakalım.', { type: 'intro' });
 
   // MAÇ BLOKLARI
   const blocks = [
@@ -79,6 +82,12 @@
         [2, "Rakamlar hazır. İlk durağımız Münih: Bayern – Slavia Prag."],
         [0, 'Bayern\'de eksik çok: Kane yok, Neuer yok, Musiala yok. Hocam, yine de favori mi?'],
         [1, 'Favori ne kelime! Bu kadro eksikle bile Slavia\'dan iki gömlek üstün.']
+      ],
+      chat: [
+        [0, "Bu arada Münih'te aralık ayı, stadyum buz gibi olur. Slavia'lılar bir de üşüyecek."],
+        [2, 'Abi ben İstanbul\'da üşüyorum, sabah metrobüste yirmi dakika ayakta bekledim.'],
+        [1, 'Bizim zamanımızda maça yürüyerek giderdik, kar kış dinlemezdik!', true],
+        [0, "Hocam yine 'bizim zamanımızda' moduna girdi, kaçalım. Şaka şaka, konuya dönüyoruz.", true]
       ],
       data: [
         'Birinci veri, kazanma ihtimali. Oranlara göre Bayern yüzde seksen iki, Slavia sadece yüzde altı.',
@@ -91,8 +100,14 @@
       ]
     },
     {
+      pre: [
+        [0, 'Hocam, çayınız soğudu. Yenisini söyleyelim mi?'],
+        [1, 'Söyleyin, ama bu sefer şekersiz. Doktor kızıyor.'],
+        [2, 'Doktor kızıyor ama Barcelona gol atınca iki şeker birden atarsınız, biliyoruz hocam.', true],
+        [1, 'Sen istatistiğine bak evladım, benim şekerimi sayma!', true]
+      ],
       open: [
-        [0, 'İkinci maçımız İspanya\'da: Villarreal – Sabah.'],
+        [0, 'Neyse, ikinci maçımız İspanya\'da: Villarreal – Sabah.'],
         [2, 'Kâğıt üstünde günün en tek taraflı maçlarından biri.'],
         [1, 'Ama Villarreal evinde pek parlak değil, PSG\'ye altı gol yedi. Onu da unutmayalım.']
       ],
@@ -112,6 +127,11 @@
         [1, 'Aynen öyle. Sonuç açık değil, ama bu maçta gol bol olur.'],
         [2, 'Üstelik Barcelona\'da Yamal, Pedri ve De Jong yok. Orta saha dengesi bozulabilir.']
       ],
+      chat: [
+        [1, 'Ozan, saçına ne sürdün evladım? Işıklar yansıyor, gözüm kamaştı.', true],
+        [2, 'Hocam bu doğal. Rüzgârda bile bozulmuyor.'],
+        [0, 'Bozulmuyor çünkü yarım kutu jöle var. Tamam, gülmeyi bırakalım, işimize dönelim.', true]
+      ],
       data: [
         'Birinci veri, gol ortalaması. Barcelona Avrupa\'da maç başı üç buçuk gol atıyor, City neredeyse üç.',
         'İkinci veri, karşılıklı gol. Barcelona\'nın son on iki maçının on birinde iki takım da gol buldu. City yedi maçtır gol atıyor.',
@@ -128,9 +148,12 @@
     const P = presenters[m];
     const others = [0, 1, 2].filter(i => i !== P);
     const role = r => r === 'P' ? P : r === 'X' ? others[0] : r === 'Y' ? others[1] : r;
+    (b.pre || []).forEach(([s, text, laugh]) => add(s, text, { type: 'match', m: m - 1, rows: 3, hl: -1, verdict: true, hold: true }, laugh));
     b.open.forEach(([s, text]) => add(s, text, { type: 'match', m, rows: 0, hl: -1 }));
-    const ho = handover(P);
-    add(ho.s, ho.text, { type: 'match', m, rows: 0, hl: -1 });
+    (b.chat || []).forEach(([s, text, laugh]) => add(s, text, { type: 'match', m, rows: 0, hl: -1 }, laugh));
+    const ho = handover(P), last = L[L.length - 1];
+    if (last.s === ho.s) last.text += ' ' + ho.text;          // aynı kişi art arda konuşmasın
+    else add(ho.s, ho.text, { type: 'match', m, rows: 0, hl: -1 });
     b.data.forEach((text, r) => add(P, text, { type: 'match', m, rows: r + 1, hl: r, data: true }));
     b.close.forEach(([r, text, hl, verdict]) => add(role(r), text, { type: 'match', m, rows: 3, hl, verdict: !!verdict }));
   });
@@ -138,6 +161,7 @@
   // KAPANIŞ
   add(0, "Özetleyelim: Bayern kazanır, Villarreal kazanır, Barcelona – City'de iki buçuk üst. Hocam, son söz?", { type: 'outro' });
   add(1, 'Bunlar ihtimal, kesinlik değil. Keyifle izleyin, sorumlu oynayın.', { type: 'outro' });
+  add(2, 'Ben de çayımı bitirip metrobüse koşuyorum, yine ayakta gideceğim.', { type: 'outro' }, true);
   add(0, "Maç Masası'ndan bu akşamlık bu kadar. İyi seyirler!", { type: 'outro' });
 
   window.SCRIPT = L;
