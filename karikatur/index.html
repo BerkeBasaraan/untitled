@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Stüdyo Sohbeti – Karikatür Loop</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0c10;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  svg{width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;display:block}
+  text{font-family:"Liberation Sans","DejaVu Sans",Arial,sans-serif}
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2f3a"/><stop offset="1" stop-color="#111318"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8e1622"/><stop offset=".55" stop-color="#3a0b12"/><stop offset="1" stop-color="#16070a"/>
+    </linearGradient>
+    <linearGradient id="screenC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f6b3a"/><stop offset="1" stop-color="#0f3a20"/>
+    </linearGradient>
+    <linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6e8ee"/><stop offset="1" stop-color="#9ea3ad"/>
+    </linearGradient>
+    <linearGradient id="deskFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262932"/><stop offset="1" stop-color="#0d0e12"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="check" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#eaa7c2"/>
+      <path d="M0 6H12M6 0V12" stroke="#c97c9c" stroke-width="1.6" opacity=".6"/>
+    </pattern>
+    <pattern id="tweed" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#7b4a2b"/>
+      <path d="M0 8L8 0" stroke="#5e3720" stroke-width="2"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+
+  <!-- ===== STÜDYO ARKA PLAN ===== -->
+  <rect width="1280" height="720" fill="url(#wall)"/>
+  <rect x="0" y="0" width="1280" height="38" fill="#0a0b0e"/>
+  <g id="ceilingLights"></g>
+  <!-- arka ekranlar -->
+  <rect x="70" y="95" width="400" height="330" rx="14" fill="url(#screen)"/>
+  <rect x="810" y="95" width="400" height="330" rx="14" fill="url(#screen)"/>
+  <g opacity=".35">
+    <path d="M70 380 L470 180" stroke="#ff5a6a" stroke-width="3"/>
+    <path d="M70 410 L470 210" stroke="#ff5a6a" stroke-width="1.5"/>
+    <path d="M810 180 L1210 380" stroke="#ff5a6a" stroke-width="3"/>
+    <path d="M810 210 L1210 410" stroke="#ff5a6a" stroke-width="1.5"/>
+  </g>
+  <!-- orta ekran: saha -->
+  <rect x="490" y="80" width="300" height="350" rx="14" fill="url(#screenC)"/>
+  <g stroke="#ffffff" stroke-opacity=".35" stroke-width="3" fill="none">
+    <rect x="515" y="105" width="250" height="300"/>
+    <path d="M515 255 H765"/><circle cx="640" cy="255" r="38"/>
+    <rect x="585" y="105" width="110" height="45"/><rect x="585" y="360" width="110" height="45"/>
+  </g>
+  <g id="ball" transform="translate(640,255)">
+    <circle r="24" fill="#fff"/>
+    <g id="ballSpin" fill="#222">
+      <polygon points="0,-9 8.5,-2.8 5.3,7.3 -5.3,7.3 -8.5,-2.8"/>
+      <path d="M0 -9 L0 -22 M8.5 -2.8 L21 -7 M5.3 7.3 L13 18 M-5.3 7.3 L-13 18 M-8.5 -2.8 L-21 -7" stroke="#222" stroke-width="2.5"/>
+    </g>
+    <circle r="24" fill="none" stroke="#222" stroke-width="2"/>
+  </g>
+  <!-- LED şeritler -->
+  <g id="leds" filter="url(#glow)">
+    <rect x="478" y="90" width="5" height="340" rx="2.5" fill="#ff3347"/>
+    <rect x="797" y="90" width="5" height="340" rx="2.5" fill="#ff3347"/>
+    <rect x="40" y="90" width="5" height="340" rx="2.5" fill="#ff3347"/>
+    <rect x="1235" y="90" width="5" height="340" rx="2.5" fill="#ff3347"/>
+  </g>
+  <!-- ışık huzmeleri -->
+  <path d="M200 38 L120 520 L330 520 Z" fill="url(#beam)"/>
+  <path d="M640 38 L540 520 L740 520 Z" fill="url(#beam)"/>
+  <path d="M1080 38 L950 520 L1160 520 Z" fill="url(#beam)"/>
+
+  <!-- ===== KARAKTERLER ===== -->
+  <g id="chars"></g>
+
+  <!-- ===== MASA ===== -->
+  <path d="M20 545 Q640 505 1260 545 L1280 585 Q640 548 0 585 Z" fill="url(#deskTop)"/>
+  <g id="deskProps"></g>
+  <path d="M0 585 Q640 548 1280 585 L1280 720 L0 720 Z" fill="url(#deskFront)"/>
+  <path id="deskLed" d="M0 600 Q640 563 1280 600" stroke="#ff3347" stroke-width="4" fill="none" filter="url(#glow)"/>
+
+  <!-- ===== ALT BANT ===== -->
+  <g id="lowerThird">
+    <rect x="300" y="618" width="680" height="46" fill="#c8102e"/>
+    <rect x="300" y="618" width="680" height="6" fill="#ff5a6a"/>
+    <text x="640" y="652" text-anchor="middle" font-size="30" font-weight="bold" fill="#fff" letter-spacing="2">SOHBET MASASI</text>
+    <rect x="300" y="664" width="680" height="26" fill="#f2f2f2"/>
+    <text x="640" y="683" text-anchor="middle" font-size="17" font-style="italic" fill="#222">Haftanın tartışmalı pozisyonları masada</text>
+    <g id="liveTag">
+      <rect x="1010" y="626" width="130" height="38" rx="6" fill="#c8102e"/>
+      <circle id="liveDot" cx="1032" cy="645" r="8" fill="#fff"/>
+      <text x="1048" y="653" font-size="22" font-weight="bold" fill="#fff">CANLI</text>
+    </g>
+  </g>
+  <!-- kayan yazı -->
+  <rect x="0" y="692" width="1280" height="28" fill="#15161b"/>
+  <clipPath id="tickClip"><rect x="110" y="692" width="1170" height="28"/></clipPath>
+  <g clip-path="url(#tickClip)">
+    <text id="ticker" y="712" font-size="17" font-weight="bold" fill="#e8e8e8"></text>
+  </g>
+  <rect x="0" y="692" width="110" height="28" fill="#c8102e"/>
+  <text x="55" y="712" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">GÜNDEM</text>
+
+  <!-- ===== KONUŞMA BALONLARI ===== -->
+  <g id="bubbles"></g>
+</svg>
+
+<script>
+const T = 9;                  // loop süresi (saniye)
+const SEG = T / 3;            // her konuşmacıya düşen süre
+const TAU = Math.PI * 2;
+const W = k => TAU * k / T;   // loop ile tam uyumlu frekans
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+
+/* ---------- Karakter tanımları ---------- */
+const chars = [
+  { // 1) Soldaki: gözlüklü, sakallı, lacivert ceket + pembe kareli gömlek (karikatürize, birebir değil)
+    x: 270, skin: '#f0c4a0', skinShade: '#d9a37e', jacket: '#25324d', jacketDark: '#1a2338',
+    shirt: 'url(#check)', side: 1, faceRx: 72, faceRy: 84, torsoW: 1.05,
+    hairBack: '',
+    hair: `<path d="M-74 -8 Q-86 -102 0 -106 Q86 -102 74 -8 Q70 -52 44 -62 Q20 -74 0 -70 Q-24 -76 -46 -62 Q-70 -50 -74 -8Z" fill="#231d1a"/>
+           <path d="M-30 -96 Q-10 -112 18 -100" stroke="#3b322d" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    beard: `<path d="M-72 2 Q-74 76 -30 94 Q0 106 30 94 Q74 76 72 2 Q64 44 42 54 Q22 30 0 33 Q-22 30 -42 54 Q-64 44 -72 2Z" fill="#2e2724"/>
+            <path d="M-40 70 Q-30 80 -20 78 M28 74 Q36 76 44 66" stroke="#7d7470" stroke-width="3" fill="none"/>`,
+    brow: `<path d="M-42 -36 Q-26 -44 -10 -38" stroke="#1d1816" stroke-width="7" fill="none" stroke-linecap="round"/>
+           <path d="M10 -38 Q26 -44 42 -36" stroke="#1d1816" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    glasses: `<g stroke="#121212" stroke-width="5" fill="rgba(200,220,255,.18)">
+               <rect x="-50" y="-26" width="42" height="32" rx="7"/><rect x="8" y="-26" width="42" height="32" rx="7"/></g>
+              <path d="M-8 -14 Q0 -19 8 -14 M-50 -16 L-70 -12 M50 -16 L70 -12" stroke="#121212" stroke-width="4" fill="none"/>`,
+    nose: `<path d="M-2 0 Q-14 24 -4 30 Q4 33 10 28" stroke="#c48d68" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+    mouthY: 50, mouthRx: 15, mustache: `<path d="M-26 40 Q-12 32 0 36 Q12 32 26 40 Q12 38 0 41 Q-12 38 -26 40Z" fill="#2e2724"/>`,
+    tie: '', extra: '',
+    line: 'Bence o pozisyon net penaltı!'
+  },
+  { // 2) Orta: yeni karakter — kel, beyaz pala bıyıklı, tüvit ceket, papyon
+    x: 640, skin: '#e7b48c', skinShade: '#cf9670', jacket: 'url(#tweed)', jacketDark: '#5a341d',
+    shirt: '#f4ecd8', side: 1, faceRx: 76, faceRy: 82, torsoW: 1.22,
+    hair: `<ellipse cx="-66" cy="-12" rx="20" ry="30" fill="#f1f1f1"/>
+           <ellipse cx="66" cy="-12" rx="20" ry="30" fill="#f1f1f1"/>
+           <ellipse cx="-26" cy="-60" rx="22" ry="10" fill="#fff" opacity=".45" transform="rotate(-25 -26 -60)"/>`,
+    beard: `<circle cx="-42" cy="26" r="14" fill="#ff7b7b" opacity=".35"/><circle cx="42" cy="26" r="14" fill="#ff7b7b" opacity=".35"/>`,
+    brow: `<path d="M-46 -32 Q-28 -48 -10 -34" stroke="#f4f4f4" stroke-width="11" fill="none" stroke-linecap="round"/>
+           <path d="M10 -34 Q28 -48 46 -32" stroke="#f4f4f4" stroke-width="11" fill="none" stroke-linecap="round"/>`,
+    glasses: '',
+    nose: `<ellipse cx="0" cy="18" rx="15" ry="13" fill="#d98f6c"/><ellipse cx="-4" cy="13" rx="5" ry="3" fill="#fff" opacity=".4"/>`,
+    mouthY: 54, mouthRx: 17,
+    mustache: `<path d="M0 32 Q-22 24 -44 34 Q-64 44 -70 26 Q-66 50 -44 48 Q-20 46 0 40 Q20 46 44 48 Q66 50 70 26 Q64 44 44 34 Q22 24 0 32Z" fill="#f6f6f6" stroke="#d8d8d8" stroke-width="2"/>`,
+    tie: `<g fill="#b3122a"><polygon points="0,412 -26,398 -26,428"/><polygon points="0,412 26,398 26,428"/><circle cx="0" cy="412" r="7"/></g>`,
+    extra: '',
+    line: 'Yok canım, önce faul var!'
+  },
+  { // 3) Sağdaki: yeni karakter — turuncu kabarık saç, çilli, petrol yeşili takım, hardal kravat
+    x: 1010, skin: '#f6d2b5', skinShade: '#e2b293', jacket: '#1e7372', jacketDark: '#155453',
+    shirt: '#ffffff', side: -1, faceRx: 64, faceRy: 88, torsoW: 0.95,
+    hair: `<path d="M-66 -18 Q-80 -92 -20 -100 Q24 -158 92 -122 Q62 -112 70 -70 Q76 -44 66 -18 Q58 -62 22 -66 Q-36 -64 -66 -18Z" fill="#e06a26"/>
+           <path d="M-10 -100 Q30 -140 80 -122" stroke="#f39a55" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    beard: `<g fill="#c96f4a" opacity=".7"><circle cx="-36" cy="16" r="3"/><circle cx="-28" cy="24" r="2.5"/><circle cx="-44" cy="24" r="2.5"/>
+            <circle cx="36" cy="16" r="3"/><circle cx="28" cy="24" r="2.5"/><circle cx="44" cy="24" r="2.5"/><circle cx="6" cy="6" r="2"/></g>`,
+    brow: `<path d="M-40 -36 L-12 -40" stroke="#c4561c" stroke-width="7" fill="none" stroke-linecap="round"/>
+           <path d="M12 -40 L40 -36" stroke="#c4561c" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+    glasses: '',
+    nose: `<path d="M2 -2 L-8 24 L6 26" stroke="#d29a78" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    mouthY: 52, mouthRx: 14, mustache: '',
+    tie: `<polygon points="-10,402 10,402 14,418 0,520 -14,418" fill="#e0a82e"/><polygon points="-10,402 10,402 6,416 -6,416" fill="#c58f1d"/>`,
+    extra: '',
+    line: 'Beyler, bir de VAR\'a bakalım...'
+  }
+];
+
+/* ---------- SVG oluşturma ---------- */
+function buildChar(c, i) {
+  const w = c.torsoW;
+  const sx = v => (v * w).toFixed(1);
+  const R = c.faceRx;
+  return `
+  <g id="char${i}" transform="translate(${c.x},0)">
+    <g id="body${i}">
+      <!-- gövde -->
+      <path d="M${sx(-130)} 600 L${sx(-122)} 460 Q${sx(-116)} 412 ${sx(-62)} 398 L${sx(62)} 398 Q${sx(116)} 412 ${sx(122)} 460 L${sx(130)} 600Z" fill="${c.jacket}"/>
+      <path d="M-44 396 L0 486 L44 396Z" fill="${c.shirt}"/>
+      <path d="M-24 384 L0 420 L-30 430Z M24 384 L0 420 L30 430Z" fill="${c.shirt}" stroke="rgba(0,0,0,.15)" stroke-width="2"/>
+      ${c.tie}
+      <path d="M-46 398 L0 494 L-26 540 L${sx(-66)} 420Z" fill="${c.jacketDark}"/>
+      <path d="M46 398 L0 494 L26 540 L${sx(66)} 420Z" fill="${c.jacketDark}"/>
+      <rect x="-22" y="356" width="44" height="44" fill="${c.skinShade}"/>
+      <!-- jest yapan kol -->
+      <g id="arm${i}">
+        <rect x="-24" y="-122" width="48" height="132" rx="22" fill="${c.jacket}" stroke="${c.jacketDark}" stroke-width="4"/>
+        <rect x="-22" y="-134" width="44" height="16" rx="6" fill="${c.shirt}"/>
+        <ellipse cx="0" cy="-156" rx="23" ry="27" fill="${c.skin}"/>
+        <ellipse cx="${-20 * c.side}" cy="-150" rx="8" ry="14" fill="${c.skin}" stroke="${c.skinShade}" stroke-width="2"/>
+        <rect x="-4" y="-198" width="12" height="34" rx="6" fill="${c.skin}" stroke="${c.skinShade}" stroke-width="2"/>
+      </g>
+      <!-- kafa -->
+      <g id="head${i}">
+        <ellipse cx="${-R + 2}" cy="6" rx="13" ry="19" fill="${c.skinShade}"/>
+        <ellipse cx="${R - 2}" cy="6" rx="13" ry="19" fill="${c.skinShade}"/>
+        <ellipse cx="0" cy="0" rx="${R}" ry="${c.faceRy}" fill="${c.skin}"/>
+        ${c.beard}
+        ${c.hair}
+        <g id="eyeL${i}"><ellipse cx="-27" cy="-10" rx="14" ry="16" fill="#fff"/><circle id="pupL${i}" cx="-27" cy="-8" r="6.5" fill="#1b1b1b"/></g>
+        <g id="eyeR${i}"><ellipse cx="27" cy="-10" rx="14" ry="16" fill="#fff"/><circle id="pupR${i}" cx="27" cy="-8" r="6.5" fill="#1b1b1b"/></g>
+        <g id="brow${i}">${c.brow}</g>
+        ${c.nose}
+        <ellipse id="mouth${i}" cx="0" cy="${c.mouthY}" rx="${c.mouthRx}" ry="3" fill="#5b1414"/>
+        ${c.mustache}
+        ${c.glasses}
+        ${c.extra}
+      </g>
+    </g>
+  </g>`;
+}
+$('chars').innerHTML = chars.map(buildChar).join('');
+
+// masa üstü aksesuarlar + dinlenen eller
+$('deskProps').innerHTML = chars.map((c, i) => {
+  const hx = c.x - 72 * c.side;
+  return `<ellipse cx="${hx}" cy="556" rx="28" ry="14" fill="${c.skin}" stroke="${c.skinShade}" stroke-width="2"/>
+          <rect x="${hx - 22}" y="548" width="16" height="10" rx="4" fill="${c.shirt}" opacity=".9"/>`;
+}).join('') + `
+  <!-- kağıtlar -->
+  <g transform="translate(360,550) rotate(-6)"><rect x="-40" y="-8" width="80" height="16" fill="#fff"/><rect x="-36" y="-12" width="80" height="16" fill="#f3f3f3"/></g>
+  <!-- kupa + buhar -->
+  <g transform="translate(740,540)">
+    <rect x="-18" y="-30" width="36" height="40" rx="6" fill="#c8102e"/>
+    <path d="M18 -20 Q34 -20 34 -6 Q34 6 18 4" stroke="#c8102e" stroke-width="6" fill="none"/>
+    <path id="steam1" d="M-6 -36 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>
+    <path id="steam2" d="M8 -36 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="4" fill="none" opacity=".4" stroke-linecap="round"/>
+  </g>
+  <!-- mikrofonlar -->
+  ${chars.map(c => `<g transform="translate(${c.x + 36 * c.side},548)">
+      <rect x="-3" y="-60" width="6" height="60" fill="#333"/>
+      <rect x="-9" y="-86" width="18" height="30" rx="9" fill="#222"/>
+      <rect x="-12" y="-62" width="24" height="10" rx="2" fill="#c8102e"/></g>`).join('')}
+  <!-- tablet -->
+  <g transform="translate(1110,552) rotate(4)"><rect x="-34" y="-10" width="68" height="18" rx="3" fill="#222"/></g>`;
+
+// tavan ışıkları
+$('ceilingLights').innerHTML = Array.from({length: 9}, (_, k) =>
+  `<circle cx="${80 + k * 140}" cy="30" r="9" fill="#fff7d6" filter="url(#glow)"/>`).join('');
+
+// konuşma balonları
+$('bubbles').innerHTML = chars.map((c, i) => {
+  const bx = c.x + (i === 0 ? 40 : i === 2 ? -60 : 0);
+  const bw = 400, bh = 72, by = 54;
+  const tx = c.x + (i === 2 ? -20 : 10);
+  return `<g id="bubble${i}" style="transform-origin:${tx}px 175px">
+    <rect x="${bx - bw / 2}" y="${by}" width="${bw}" height="${bh}" rx="34" fill="#fff" stroke="#111" stroke-width="4"/>
+    <path d="M${tx - 22} ${by + bh - 2} L${tx} 175 L${tx + 14} ${by + bh - 2}Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="${tx - 20}" y="${by + bh - 8}" width="32" height="10" fill="#fff"/>
+    <text x="${bx}" y="${by + 46}" text-anchor="middle" font-size="27" font-weight="bold" fill="#111">${c.line}</text>
+  </g>`;
+}).join('');
+chars.forEach((c, i) => {
+  const g = $('bubble' + i), txt = g.querySelector('text'), r = g.querySelector('rect');
+  const bw = txt.getComputedTextLength() + 70, bx = +txt.getAttribute('x');
+  r.setAttribute('x', bx - bw / 2); r.setAttribute('width', bw);
+});
+
+// kayan yazı: tek tekrar genişliği kadar kayar → kusursuz loop
+const tickUnit = '  ⚽ Maç sonu değerlendirmeleri  •  Haftanın en güzel golleri  •  Transfer gündemi  •  Hakem kararları masada  •  Taraftarın sesi  ';
+const ticker = $('ticker');
+ticker.textContent = tickUnit.repeat(4);
+const tmp = document.createElementNS(NS, 'text');
+tmp.setAttribute('font-size', '17'); tmp.setAttribute('font-weight', 'bold');
+tmp.style.whiteSpace = 'pre'; ticker.style.whiteSpace = 'pre';
+tmp.textContent = tickUnit; $('stage').appendChild(tmp);
+const tickW = tmp.getComputedTextLength(); tmp.remove();
+
+/* ---------- Animasyon yardımcıları ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const env = (u, r = 0.35) => smooth(0, r, u) * (1 - smooth(SEG - r, SEG, u));
+
+const blinks = [[1.3, 5.9], [0.5, 4.0, 7.2], [2.4, 6.6, 8.3]];
+function blink(i, t) {
+  let s = 1;
+  for (const b of blinks[i]) { const d = Math.abs(t - b); if (d < 0.13) s = Math.min(s, 0.1 + 0.9 * d / 0.13); }
+  return s;
+}
+function lookDir(i, s) {
+  if (i === s) return i === 0 ? 0.6 : i === 2 ? -0.6 : 0;
+  return Math.sign(chars[s].x - chars[i].x);
+}
+
+function renderAt(t) {
+  t = ((t % T) + T) % T;
+  const s = Math.floor(t / SEG) % 3, u = t - s * SEG, p = (s + 2) % 3;
+  const turnBlend = smooth(0, 0.5, u);
+
+  chars.forEach((c, i) => {
+    const talk = i === s ? env(u) : 0;
+    const dir = lerp(lookDir(i, p), lookDir(i, s), turnBlend);
+    const ph = i * 1.7;
+
+    // nefes / gövde
+    const breathe = 2 * Math.sin(W(3) * t + ph) - 3 * talk * Math.abs(Math.sin(W(8) * t));
+    $('body' + i).setAttribute('transform', `translate(0,${breathe.toFixed(2)})`);
+
+    // kafa
+    const nod = (1 - talk) * 1.8 * Math.sin(W(4) * t + ph);
+    const bob = talk * (5 * Math.sin(W(10) * t) + 2 * Math.sin(W(17) * t));
+    const rot = nod + bob + 4 * dir;
+    const hy = 292 + (1 - talk) * 1.5 * Math.sin(W(4) * t + ph) - talk * 3 * Math.abs(Math.sin(W(9) * t));
+    $('head' + i).setAttribute('transform', `translate(${(5 * dir).toFixed(2)},${hy.toFixed(2)}) rotate(${rot.toFixed(2)})`);
+
+    // gözler
+    const bl = blink(i, t);
+    for (const [side, ex] of [['L', -27], ['R', 27]]) {
+      $('eye' + side + i).setAttribute('transform', `translate(${ex},-10) scale(1,${bl.toFixed(3)}) translate(${-ex},10)`);
+      $('pup' + side + i).setAttribute('cx', (ex + 6 * dir).toFixed(2));
+    }
+    // kaşlar
+    $('brow' + i).setAttribute('transform', `translate(0,${(-6 * talk * (0.6 + 0.4 * Math.sin(W(6) * t))).toFixed(2)})`);
+
+    // ağız
+    const flap = Math.abs(Math.sin(W(22) * t)) * (0.65 + 0.35 * Math.sin(W(7) * t + 1));
+    $('mouth' + i).setAttribute('ry', (3 + 15 * talk * flap).toFixed(2));
+    $('mouth' + i).setAttribute('rx', (c.mouthRx - 3 * talk * flap).toFixed(2));
+
+    // kol (konuşan el kol hareketi yapar)
+    const armT = i === s ? env(u, 0.5) : 0;
+    const rest = 20 * c.side;
+    const active = c.side * (14 + 18 * Math.sin(W(11) * t) + 8 * Math.sin(W(5) * t));
+    const ang = lerp(rest, active, armT);
+    $('arm' + i).setAttribute('transform', `translate(${92 * c.side},${800 - 370 * armT}) rotate(${ang.toFixed(2)})`);
+
+    // balon
+    const pop = i === s ? env(u, 0.3) : 0;
+    const b = $('bubble' + i);
+    b.style.opacity = pop.toFixed(3);
+    b.style.transform = `scale(${(0.6 + 0.4 * pop + 0.03 * Math.sin(W(9) * t) * pop).toFixed(3)})`;
+  });
+
+  // dekor
+  $('ballSpin').setAttribute('transform', `rotate(${(360 * 2 * t / T).toFixed(2)})`);
+  $('ball').setAttribute('transform', `translate(640,${(255 + 8 * Math.sin(W(4) * t)).toFixed(2)})`);
+  $('leds').setAttribute('opacity', (0.65 + 0.35 * Math.sin(W(6) * t)).toFixed(3));
+  $('liveDot').setAttribute('opacity', (0.5 + 0.5 * Math.sin(W(9) * t)).toFixed(3));
+  ['steam1', 'steam2'].forEach((id, k) => {
+    const v = ((t / T) * 6 + k * 0.5) % 1;
+    $(id).setAttribute('transform', `translate(0,${(-v * 18).toFixed(2)})`);
+    $(id).setAttribute('opacity', ((1 - v) * 0.55 * smooth(0, 0.2, v)).toFixed(3));
+  });
+  ticker.setAttribute('x', (110 - tickW * (t / T) * 1).toFixed(2));
+}
+
+window.renderAt = renderAt;
+window.__frameMode = new URLSearchParams(location.search).has('frames');
+if (!window.__frameMode) {
+  const t0 = performance.now();
+  const loop = now => { renderAt((now - t0) / 1000); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+} else {
+  renderAt(0);
+}
+</script>
+</body>
+</html>
