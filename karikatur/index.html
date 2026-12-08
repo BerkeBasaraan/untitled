@@ -10,13 +10,7 @@
 </head>
 <body>
 <!--
-  Canlı yayın kurgusu (18 sn loop, her konuşma 3 sn):
-   0–3  sn  Sol (gözlüklü)   – Geniş plan (açılış)
-   3–6  sn  Orta (bıyıklı)   – Yakın plan
-   6–9  sn  Sağ (turuncu)    – İkili plan (orta + sağ)
-   9–12 sn  Orta (bıyıklı)   – Geniş plan, yavaş kaydırma
-  12–15 sn  Sol (gözlüklü)   – Yakın plan
-  15–18 sn  Sağ (turuncu)    – Yakın plan
+  Bölüm senaryosu ve kamera planları script.js içinde (SCRIPT).
   ?cam=wide  → kurgusuz, sabit geniş plan
 -->
 <svg id="stage" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
@@ -131,15 +125,15 @@
   <rect width="1280" height="720" fill="url(#vignette)" pointer-events="none"/>
 </svg>
 
+<script src="script.js"></script>
 <script>
-const T = 18, SEG = 3, TAU = Math.PI * 2;
-const W = k => TAU * k / T;
+const TAU = Math.PI * 2;
+const W = k => TAU * k / 18;   // yavaş, doğal salınımlar
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const CAM_WIDE = params.get('cam') === 'wide';
 
 const S = 0.68, TY = 66;           // karakter ölçeği / dikey konum
-const ORDER = [0, 1, 2, 1, 0, 2];   // konuşma sırası
 
 /* ---------- Karakterler ---------- */
 const chars = [
@@ -278,46 +272,83 @@ $('deskProps').innerHTML = cup(345, 446) + cup(372, 450) + cup(560, 456) + cup(7
     <circle cx="0" cy="-24" r="5" fill="#3a3f4a"/><rect x="-54" y="0" width="108" height="5" rx="2" fill="#8d94a3"/></g>
   <g transform="translate(205,432) rotate(-4)"><rect x="-34" y="-6" width="68" height="10" rx="2" fill="#111"/></g>`;
 
-/* ---------- Animasyon ---------- */
+/* ---------- Zaman çizelgesi (script.js'teki SCRIPT'ten) ---------- */
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const lerp = (a, b, k) => a + (b - a) * k;
-const env = (u, r = 0.35) => smooth(0, r, u) * (1 - smooth(SEG - r, SEG, u));
+const env = (u, D, r = 0.25) => smooth(0, r, u) * (1 - smooth(D - r, D, u));
 
-const blinks = [[1.3, 5.9, 10.2, 14.8], [0.5, 4.0, 8.1, 12.6, 16.9], [2.4, 6.6, 11.3, 15.6]];
+const LEAD = 1.0, GAP = 0.35, TAIL = 1.5, PAUSE = 0.24;
+const estDur = txt => Math.max(1.6, txt.split(/\s+/).length / 2.3 + 0.4);
+let cursor = LEAD;
+const LINES = SCRIPT.map((l, n) => {
+  const D = l.dur || estDur(l.text);
+  const parts = l.text.split(/(?<=[,.!?:;])\s+|\s+–\s+/).filter(Boolean);
+  const total = parts.reduce((a, s) => a + s.length, 0);
+  let acc = 0;
+  const phr = parts.map((s, j) => { const a = acc; acc += s.length / total; return [a * D, acc * D, j === parts.length - 1]; });
+  const o = { ...l, n, D, start: cursor, end: cursor + D, phr };
+  cursor += D + GAP;
+  return o;
+});
+const T = cursor - GAP + TAIL;
+window.TIMELINE = { T, lines: LINES.map(l => ({ n: l.n, speaker: l.s, start: +l.start.toFixed(2), end: +l.end.toFixed(2), shot: l.shot, text: l.text })) };
+
+function lineAt(t) {
+  let k = 0;
+  for (let j = 0; j < LINES.length; j++) if (LINES[j].start <= t) k = j;
+  return k;
+}
+// konuşurken cümle aralarında kısa duraklama
+function phraseGate(line, u) {
+  for (const [a, b, last] of line.phr) {
+    if (u >= a && u < b) return last ? 1 : 1 - smooth(b - PAUSE, b - PAUSE * 0.5, u) + smooth(b - 0.04, b, u);
+  }
+  return 0;
+}
+
+// göz kırpma ve kağıda bakış zamanları (deterministik)
+const blinks = [0, 1, 2].map(i => { const a = []; let x = 0.7 + i * 0.9; let n = 0; while (x < T) { a.push(x); x += 2.6 + ((n * 7 + i * 3) % 5) * 0.55; n++; } return a; });
 const blink = (i, t) => blinks[i].reduce((s, b) => { const d = Math.abs(t - b); return d < 0.13 ? Math.min(s, 0.1 + 0.9 * d / 0.13) : s; }, 1);
+const glances = [[], [], []];
+LINES.forEach(l => [0, 1, 2].forEach(i => {
+  if (i !== l.s && l.D > 3 && (l.n + i) % 3 === 0) glances[i].push([l.start + 0.7, l.start + Math.min(l.D - 0.4, 2.8)]);
+}));
+const glance = (i, t) => glances[i].reduce((g, [a, b]) => Math.max(g, smooth(a, a + 0.3, t) * (1 - smooth(b - 0.3, b, t))), 0);
+
 function lookDir(i, s) {
   if (i === s) return i === 0 ? 0.6 : i === 2 ? -0.6 : 0;
   return Math.sign(chars[s].x - chars[i].x);
 }
-// dinlerken ara ara kağıda bakış
-const paperGlances = [[[7.0, 8.4], [15.4, 16.6]], [[0.6, 1.8], [13.0, 14.2]], [[4.2, 5.4], [10.0, 11.4]]];
-const glance = (i, t) => paperGlances[i].reduce((g, [a, b]) => Math.max(g, smooth(a, a + 0.3, t) * (1 - smooth(b - 0.3, b, t))), 0);
 
 // kamera planları
-const SHOTS = [
-  u => ({ cx: 640, cy: 360, z: 1 + 0.04 * u / SEG }),         // geniş açılış
-  u => ({ cx: 640, cy: 290, z: 2.5 }),                        // orta yakın
-  u => ({ cx: 835, cy: 310, z: 1.75 }),                       // ikili
-  u => ({ cx: 600 + 80 * u / SEG, cy: 350, z: 1.12 }),        // geniş kaydırma
-  u => ({ cx: 270, cy: 290, z: 2.5 }),                        // sol yakın
-  u => ({ cx: 1010, cy: 290, z: 2.5 })                         // sağ yakın
-];
-function camera(k, u, t) {
-  let { cx, cy, z } = CAM_WIDE ? { cx: 640, cy: 360, z: 1 } : SHOTS[k](u);
+const SHOTS = {
+  wide:    p => ({ cx: 640, cy: 360, z: 1 + 0.05 * p }),
+  widePan: p => ({ cx: 600 + 80 * p, cy: 350, z: 1.12 }),
+  cuL:     p => ({ cx: 270, cy: 290, z: 2.5 + 0.08 * p }),
+  cuM:     p => ({ cx: 640, cy: 290, z: 2.5 + 0.08 * p }),
+  cuR:     p => ({ cx: 1010, cy: 290, z: 2.5 + 0.08 * p }),
+  twoLM:   p => ({ cx: 445, cy: 310, z: 1.75 }),
+  twoMR:   p => ({ cx: 835, cy: 310, z: 1.75 })
+};
+function camera(line, p, t) {
+  let { cx, cy, z } = CAM_WIDE ? { cx: 640, cy: 360, z: 1 } : (SHOTS[line.shot] || SHOTS.wide)(clamp(p, 0, 1));
   if (z > 1.3) { cx += 4 * Math.sin(W(5) * t); cy += 3 * Math.sin(W(7) * t + 1); } // elde kamera hissi
   cx = clamp(cx, 640 / z, 1280 - 640 / z); cy = clamp(cy, 360 / z, 720 - 360 / z);
   $('world').setAttribute('transform', `translate(640,360) scale(${z.toFixed(4)}) translate(${(-cx).toFixed(2)},${(-cy).toFixed(2)})`);
 }
 
 function renderAt(t) {
-  t = ((t % T) + T) % T;
-  const k = Math.floor(t / SEG) % ORDER.length, u = t - k * SEG;
-  const s = ORDER[k], p = ORDER[(k + ORDER.length - 1) % ORDER.length];
+  t = clamp(t, 0, T);
+  const k = lineAt(t), line = LINES[k];
+  const u = t - line.start, D = line.D;
+  const s = line.s, p = k > 0 ? LINES[k - 1].s : s;
   const turnBlend = smooth(0, 0.5, u);
+  const speaking = u >= 0 && u <= D;
 
   chars.forEach((c, i) => {
-    const talk = i === s ? env(u) : 0;
+    const talk = i === s && speaking ? env(u, D, 0.15) * phraseGate(line, u) : 0;
+    const active = i === s && speaking ? env(u, D, 0.3) : 0;
     const dir = lerp(lookDir(i, p), lookDir(i, s), turnBlend);
     const gl = i === s ? 0 : glance(i, t);
     const ph = i * 1.7;
@@ -325,13 +356,12 @@ function renderAt(t) {
     const breathe = 2 * Math.sin(W(6) * t + ph) - 3 * talk * Math.abs(Math.sin(W(16) * t));
     $('body' + i).setAttribute('transform', `translate(0,${breathe.toFixed(2)})`);
 
-    const nod = (1 - talk) * 1.8 * Math.sin(W(8) * t + ph);
-    const bob = talk * (5 * Math.sin(W(20) * t) + 2 * Math.sin(W(34) * t));
+    const nod = (1 - active) * 1.8 * Math.sin(W(8) * t + ph);
+    const bob = active * (4 * Math.sin(W(20) * t) + 2 * Math.sin(W(34) * t)) + talk * 1.5;
     const rot = nod + bob + 4 * dir - 6 * gl * c.side;
-    const hy = 292 + (1 - talk) * 1.5 * Math.sin(W(8) * t + ph) - talk * 3 * Math.abs(Math.sin(W(18) * t)) + 6 * gl;
+    const hy = 292 + (1 - active) * 1.5 * Math.sin(W(8) * t + ph) - talk * 3 * Math.abs(Math.sin(W(18) * t)) + 6 * gl;
     $('head' + i).setAttribute('transform', `translate(${(5 * dir).toFixed(2)},${hy.toFixed(2)}) rotate(${rot.toFixed(2)})`);
 
-    // yüz yönü (3/4 görünüm hissi)
     const fx = 14 * lerp(c.face + 0.35 * dir, -c.side * 0.6, gl);
     $('feat' + i).setAttribute('transform', `translate(${fx.toFixed(2)},${(4 * gl).toFixed(2)})`);
 
@@ -341,36 +371,35 @@ function renderAt(t) {
       $('pup' + sd + i).setAttribute('cx', (ex + lerp(6 * dir, -4 * c.side, gl)).toFixed(2));
       $('pup' + sd + i).setAttribute('cy', (-8 + 7 * gl).toFixed(2));
     }
-    $('brow' + i).setAttribute('transform', `translate(0,${(-6 * talk * (0.6 + 0.4 * Math.sin(W(12) * t)) + 3 * gl).toFixed(2)})`);
+    $('brow' + i).setAttribute('transform', `translate(0,${(-6 * active * (0.6 + 0.4 * Math.sin(W(12) * t)) + 3 * gl).toFixed(2)})`);
 
-    const flap = Math.abs(Math.sin(W(44) * t)) * (0.65 + 0.35 * Math.sin(W(14) * t + 1));
+    // ağız: hece ritmi (~5.6 açılış/sn) + düzensizlik
+    const flap = Math.abs(Math.sin(TAU * 2.8 * t + i)) * (0.6 + 0.4 * Math.sin(TAU * 0.9 * t + 1.3 * i));
     $('mouth' + i).setAttribute('ry', (3 + 15 * talk * flap).toFixed(2));
     $('mouth' + i).setAttribute('rx', (c.mouthRx - 3 * talk * flap).toFixed(2));
 
-    // jest kolu: dinlerken yanda aşağıda, konuşurken kalkar
-    const armT = i === s ? env(u, 0.5) : 0;
+    // jest kolu: konuşurken kalkar; kısa repliklerde daha az
+    const armT = active * (D > 2.5 ? 1 : 0.6);
     const rest = 172 * c.side;
-    const active = c.side * (22 + 18 * Math.sin(W(22) * t) + 8 * Math.sin(W(10) * t));
-    $('arm' + i).setAttribute('transform', `translate(${(100 * c.side * c.torsoW).toFixed(1)},${452 - 10 * armT}) rotate(${lerp(rest, active, armT).toFixed(2)})`);
+    const actA = c.side * (22 + 18 * Math.sin(W(22) * t) + 8 * Math.sin(W(10) * t));
+    $('arm' + i).setAttribute('transform', `translate(${(100 * c.side * c.torsoW).toFixed(1)},${452 - 10 * armT}) rotate(${lerp(rest, actA, armT).toFixed(2)})`);
 
-    // analiz kağıdı
-    const lift = 24 * gl + 10 * talk * Math.abs(Math.sin(W(12) * t));
-    const pr = -c.side * (10 + 6 * gl) + talk * 6 * Math.sin(W(14) * t) * c.side + 1.2 * Math.sin(W(6) * t + ph);
+    const lift = 24 * gl + 10 * active * Math.abs(Math.sin(W(12) * t));
+    const pr = -c.side * (10 + 6 * gl) + active * 6 * Math.sin(W(14) * t) * c.side + 1.2 * Math.sin(W(6) * t + ph);
     $('paper' + i).setAttribute('transform', `translate(${-60 * c.side},${(452 - lift).toFixed(2)}) rotate(${pr.toFixed(2)})`);
   });
 
-  // dekor hareketleri
   $('shapes').setAttribute('transform', `translate(${(18 * Math.sin(W(1) * t)).toFixed(2)},${(6 * Math.sin(W(2) * t)).toFixed(2)})`);
-  $('sweepBar').setAttribute('x', (-300 + 1900 * ((t / T * 2) % 1)).toFixed(1));
+  $('sweepBar').setAttribute('x', (-300 + 1900 * ((t / 9) % 1)).toFixed(1));
   $('leds').setAttribute('opacity', (0.7 + 0.3 * Math.sin(W(8) * t)).toFixed(3));
 
-  camera(k, u, t);
+  camera(line, (t - line.start) / (D + GAP), t);
 }
 
 window.renderAt = renderAt;
 if (!params.has('frames')) {
   const t0 = performance.now();
-  const loop = now => { renderAt((now - t0) / 1000); requestAnimationFrame(loop); };
+  const loop = now => { renderAt(((now - t0) / 1000) % T); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 } else renderAt(0);
 </script>
