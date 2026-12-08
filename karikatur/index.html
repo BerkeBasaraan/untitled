@@ -4,32 +4,50 @@
 <meta charset="utf-8">
 <title>Stüdyo Sohbeti – Karikatür Loop</title>
 <style>
-  html,body{margin:0;height:100%;background:#0b0c10;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  html,body{margin:0;height:100%;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
   svg{width:100vw;height:56.25vw;max-height:100vh;max-width:177.78vh;display:block}
-  text{font-family:"Liberation Sans","DejaVu Sans",Arial,sans-serif}
 </style>
 </head>
 <body>
+<!--
+  Canlı yayın kurgusu (18 sn loop, her konuşma 3 sn):
+   0–3  sn  Sol (gözlüklü)   – Geniş plan (açılış)
+   3–6  sn  Orta (bıyıklı)   – Yakın plan
+   6–9  sn  Sağ (turuncu)    – İkili plan (orta + sağ)
+   9–12 sn  Orta (bıyıklı)   – Geniş plan, yavaş kaydırma
+  12–15 sn  Sol (gözlüklü)   – Yakın plan
+  15–18 sn  Sağ (turuncu)    – Yakın plan
+  ?cam=wide  → kurgusuz, sabit geniş plan
+-->
 <svg id="stage" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2b2f3a"/><stop offset="1" stop-color="#111318"/>
+    <linearGradient id="wallG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c2154a"/><stop offset=".5" stop-color="#8e0f3a"/><stop offset="1" stop-color="#4c0828"/>
     </linearGradient>
-    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8e1622"/><stop offset=".55" stop-color="#3a0b12"/><stop offset="1" stop-color="#16070a"/>
+    <linearGradient id="pillarG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2a0a1a"/><stop offset="1" stop-color="#16070f"/>
     </linearGradient>
-    <linearGradient id="screenC" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1f6b3a"/><stop offset="1" stop-color="#0f3a20"/>
+    <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3a8c"/><stop offset=".5" stop-color="#18246a"/><stop offset="1" stop-color="#0a1038"/>
     </linearGradient>
-    <linearGradient id="deskTop" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#e6e8ee"/><stop offset="1" stop-color="#9ea3ad"/>
+    <linearGradient id="glassG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1f35" stop-opacity=".78"/><stop offset="1" stop-color="#0b0e1c" stop-opacity=".9"/>
     </linearGradient>
-    <linearGradient id="deskFront" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#262932"/><stop offset="1" stop-color="#0d0e12"/>
+    <linearGradient id="deskTopG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2d38"/><stop offset="1" stop-color="#0f1116"/>
     </linearGradient>
-    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    <linearGradient id="pedG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c9ced8"/><stop offset=".5" stop-color="#f3f5f9"/><stop offset="1" stop-color="#b8bec9"/>
     </linearGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx=".5" cy=".5" r=".75">
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/>
+    </radialGradient>
+    <radialGradient id="spot" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
     <pattern id="check" width="12" height="12" patternUnits="userSpaceOnUse">
       <rect width="12" height="12" fill="#eaa7c2"/>
       <path d="M0 6H12M6 0V12" stroke="#c97c9c" stroke-width="1.6" opacity=".6"/>
@@ -39,101 +57,94 @@
       <path d="M0 8L8 0" stroke="#5e3720" stroke-width="2"/>
     </pattern>
     <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feGaussianBlur stdDeviation="5" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="soft"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
+    <clipPath id="wallClip"><rect x="95" y="0" width="1090" height="445"/></clipPath>
   </defs>
 
-  <!-- ===== STÜDYO ARKA PLAN ===== -->
-  <rect width="1280" height="720" fill="url(#wall)"/>
-  <rect x="0" y="0" width="1280" height="38" fill="#0a0b0e"/>
-  <g id="ceilingLights"></g>
-  <!-- arka ekranlar -->
-  <rect x="70" y="95" width="400" height="330" rx="14" fill="url(#screen)"/>
-  <rect x="810" y="95" width="400" height="330" rx="14" fill="url(#screen)"/>
-  <g opacity=".35">
-    <path d="M70 380 L470 180" stroke="#ff5a6a" stroke-width="3"/>
-    <path d="M70 410 L470 210" stroke="#ff5a6a" stroke-width="1.5"/>
-    <path d="M810 180 L1210 380" stroke="#ff5a6a" stroke-width="3"/>
-    <path d="M810 210 L1210 410" stroke="#ff5a6a" stroke-width="1.5"/>
-  </g>
-  <!-- orta ekran: saha -->
-  <rect x="490" y="80" width="300" height="350" rx="14" fill="url(#screenC)"/>
-  <g stroke="#ffffff" stroke-opacity=".35" stroke-width="3" fill="none">
-    <rect x="515" y="105" width="250" height="300"/>
-    <path d="M515 255 H765"/><circle cx="640" cy="255" r="38"/>
-    <rect x="585" y="105" width="110" height="45"/><rect x="585" y="360" width="110" height="45"/>
-  </g>
-  <g id="ball" transform="translate(640,255)">
-    <circle r="24" fill="#fff"/>
-    <g id="ballSpin" fill="#222">
-      <polygon points="0,-9 8.5,-2.8 5.3,7.3 -5.3,7.3 -8.5,-2.8"/>
-      <path d="M0 -9 L0 -22 M8.5 -2.8 L21 -7 M5.3 7.3 L13 18 M-5.3 7.3 L-13 18 M-8.5 -2.8 L-21 -7" stroke="#222" stroke-width="2.5"/>
+  <g id="world">
+    <!-- ===== ARKA DUVAR ===== -->
+    <rect x="-50" y="-50" width="1380" height="820" fill="#120610"/>
+    <g clip-path="url(#wallClip)">
+      <rect x="95" y="0" width="1090" height="445" fill="url(#wallG)"/>
+      <g id="tiles" stroke="#2a0516" stroke-width="3" opacity=".45"></g>
+      <g id="shapes" fill="none" stroke="#fff" stroke-linecap="round" opacity=".5">
+        <path d="M700 60 H880 Q960 60 960 140 V200" stroke-width="34"/>
+        <path d="M1010 40 V120 Q1010 180 1070 180 H1160" stroke-width="30"/>
+        <path d="M640 250 H760 Q830 250 830 320 V440" stroke-width="30"/>
+        <path d="M890 280 Q890 230 940 230 H1000 Q1050 230 1050 280 V360 Q1050 410 1000 410 H940 Q890 410 890 360Z" stroke-width="26"/>
+        <path d="M160 300 H330 Q380 300 380 350 V440" stroke-width="24" opacity=".6"/>
+        <path d="M220 150 H420" stroke-width="10" opacity=".9"/>
+      </g>
+      <rect id="sweepBar" x="0" y="0" width="320" height="445" fill="url(#sweep)" transform="skewX(-18)"/>
+      <rect x="95" y="0" width="1090" height="445" fill="#000" opacity=".12"/>
     </g>
-    <circle r="24" fill="none" stroke="#222" stroke-width="2"/>
-  </g>
-  <!-- LED şeritler -->
-  <g id="leds" filter="url(#glow)">
-    <rect x="478" y="90" width="5" height="340" rx="2.5" fill="#ff3347"/>
-    <rect x="797" y="90" width="5" height="340" rx="2.5" fill="#ff3347"/>
-    <rect x="40" y="90" width="5" height="340" rx="2.5" fill="#ff3347"/>
-    <rect x="1235" y="90" width="5" height="340" rx="2.5" fill="#ff3347"/>
-  </g>
-  <!-- ışık huzmeleri -->
-  <path d="M200 38 L120 520 L330 520 Z" fill="url(#beam)"/>
-  <path d="M640 38 L540 520 L740 520 Z" fill="url(#beam)"/>
-  <path d="M1080 38 L950 520 L1160 520 Z" fill="url(#beam)"/>
-
-  <!-- ===== KARAKTERLER ===== -->
-  <g id="chars"></g>
-
-  <!-- ===== MASA ===== -->
-  <path d="M20 545 Q640 505 1260 545 L1280 585 Q640 548 0 585 Z" fill="url(#deskTop)"/>
-  <g id="deskProps"></g>
-  <path d="M0 585 Q640 548 1280 585 L1280 720 L0 720 Z" fill="url(#deskFront)"/>
-  <path id="deskLed" d="M0 600 Q640 563 1280 600" stroke="#ff3347" stroke-width="4" fill="none" filter="url(#glow)"/>
-
-  <!-- ===== ALT BANT ===== -->
-  <g id="lowerThird">
-    <rect x="300" y="618" width="680" height="46" fill="#c8102e"/>
-    <rect x="300" y="618" width="680" height="6" fill="#ff5a6a"/>
-    <text x="640" y="652" text-anchor="middle" font-size="30" font-weight="bold" fill="#fff" letter-spacing="2">SOHBET MASASI</text>
-    <rect x="300" y="664" width="680" height="26" fill="#f2f2f2"/>
-    <text x="640" y="683" text-anchor="middle" font-size="17" font-style="italic" fill="#222">Haftanın tartışmalı pozisyonları masada</text>
-    <g id="liveTag">
-      <rect x="1010" y="626" width="130" height="38" rx="6" fill="#c8102e"/>
-      <circle id="liveDot" cx="1032" cy="645" r="8" fill="#fff"/>
-      <text x="1048" y="653" font-size="22" font-weight="bold" fill="#fff">CANLI</text>
+    <!-- yan kolonlar -->
+    <rect x="0" y="0" width="95" height="450" fill="url(#pillarG)"/>
+    <rect x="1185" y="0" width="95" height="450" fill="url(#pillarG)"/>
+    <g id="leds" filter="url(#glow)">
+      <rect x="30" y="40" width="10" height="380" rx="5" fill="#ff2e63"/>
+      <rect x="62" y="80" width="6" height="320" rx="3" fill="#ff6a8e"/>
+      <rect x="1240" y="40" width="10" height="380" rx="5" fill="#ff2e63"/>
+      <rect x="1212" y="80" width="6" height="320" rx="3" fill="#ff6a8e"/>
     </g>
-  </g>
-  <!-- kayan yazı -->
-  <rect x="0" y="692" width="1280" height="28" fill="#15161b"/>
-  <clipPath id="tickClip"><rect x="110" y="692" width="1170" height="28"/></clipPath>
-  <g clip-path="url(#tickClip)">
-    <text id="ticker" y="712" font-size="17" font-weight="bold" fill="#e8e8e8"></text>
-  </g>
-  <rect x="0" y="692" width="110" height="28" fill="#c8102e"/>
-  <text x="55" y="712" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">GÜNDEM</text>
+    <rect x="0" y="0" width="1280" height="18" fill="#08080c"/>
 
-  <!-- ===== KONUŞMA BALONLARI ===== -->
-  <g id="bubbles"></g>
+    <!-- ===== ZEMİN ===== -->
+    <rect x="-50" y="440" width="1380" height="330" fill="url(#floorG)"/>
+    <rect x="-50" y="440" width="1380" height="10" fill="#0c0f22"/>
+    <g opacity=".5" filter="url(#blur8)">
+      <ellipse cx="640" cy="705" rx="560" ry="30" fill="#7a8cff" opacity=".35"/>
+      <ellipse cx="200" cy="560" rx="160" ry="20" fill="#ff2e63" opacity=".35"/>
+      <ellipse cx="1080" cy="560" rx="160" ry="20" fill="#ff2e63" opacity=".35"/>
+    </g>
+    <g stroke="#8fa0ff" stroke-opacity=".12" stroke-width="2">
+      <path d="M-50 520 H1330 M-50 620 H1330"/>
+    </g>
+
+    <!-- ===== KARAKTERLER (masanın arkasında) ===== -->
+    <g id="chars"></g>
+
+    <!-- ===== MASA ===== -->
+    <path d="M150 400 Q640 455 1130 400 L1185 428 Q640 520 95 428 Z" fill="url(#deskTopG)"/>
+    <path d="M150 400 Q640 455 1130 400" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none"/>
+    <g id="deskProps"></g>
+    <path d="M110 442 Q640 536 1170 442 L1170 700 L110 700 Z" fill="url(#glassG)"/>
+    <g id="chrome" fill="none" stroke="#cfd6e3" stroke-linecap="round"></g>
+    <path d="M95 428 Q640 520 1185 428 L1185 446 Q640 540 95 446 Z" fill="#eef1f6"/>
+    <path d="M95 446 Q640 540 1185 446" stroke="#9aa3b3" stroke-width="2" fill="none"/>
+    <!-- uç kaideler -->
+    <path d="M82 424 L160 432 L160 690 L82 676 Z" fill="url(#pedG)"/>
+    <path d="M1198 424 L1120 432 L1120 690 L1198 676 Z" fill="url(#pedG)"/>
+    <path d="M82 676 L160 690 L160 700 L82 686Z M1198 676 L1120 690 L1120 700 L1198 686Z" fill="#7c8492"/>
+    <!-- masa altı ışık -->
+    <path d="M160 690 Q640 760 1120 690" stroke="#7a8cff" stroke-width="5" fill="none" filter="url(#glow)" opacity=".8"/>
+
+    <!-- tavan spotları -->
+    <ellipse cx="270" cy="230" rx="220" ry="200" fill="url(#spot)"/>
+    <ellipse cx="640" cy="250" rx="220" ry="200" fill="url(#spot)"/>
+    <ellipse cx="1010" cy="230" rx="220" ry="200" fill="url(#spot)"/>
+  </g>
+
+  <rect width="1280" height="720" fill="url(#vignette)" pointer-events="none"/>
 </svg>
 
 <script>
-const T = 9;                  // loop süresi (saniye)
-const SEG = T / 3;            // her konuşmacıya düşen süre
-const TAU = Math.PI * 2;
-const W = k => TAU * k / T;   // loop ile tam uyumlu frekans
-const NS = 'http://www.w3.org/2000/svg';
+const T = 18, SEG = 3, TAU = Math.PI * 2;
+const W = k => TAU * k / T;
 const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const CAM_WIDE = params.get('cam') === 'wide';
 
-/* ---------- Karakter tanımları ---------- */
+const S = 0.68, TY = 66;           // karakter ölçeği / dikey konum
+const ORDER = [0, 1, 2, 1, 0, 2];   // konuşma sırası
+
+/* ---------- Karakterler ---------- */
 const chars = [
-  { // 1) Soldaki: gözlüklü, sakallı, lacivert ceket + pembe kareli gömlek (karikatürize, birebir değil)
-    x: 270, skin: '#f0c4a0', skinShade: '#d9a37e', jacket: '#25324d', jacketDark: '#1a2338',
-    shirt: 'url(#check)', side: 1, faceRx: 72, faceRy: 84, torsoW: 1.05,
-    hairBack: '',
+  { x: 250, skin: '#f0c4a0', skinShade: '#d9a37e', jacket: '#25324d', jacketDark: '#1a2338', trousers: '#1c2230',
+    shirt: 'url(#check)', side: 1, face: 0.7, faceRx: 72, faceRy: 84, torsoW: 1.05,
     hair: `<path d="M-74 -8 Q-86 -102 0 -106 Q86 -102 74 -8 Q70 -52 44 -62 Q20 -74 0 -70 Q-24 -76 -46 -62 Q-70 -50 -74 -8Z" fill="#231d1a"/>
            <path d="M-30 -96 Q-10 -112 18 -100" stroke="#3b322d" stroke-width="6" fill="none" stroke-linecap="round"/>`,
     beard: `<path d="M-72 2 Q-74 76 -30 94 Q0 106 30 94 Q74 76 72 2 Q64 44 42 54 Q22 30 0 33 Q-22 30 -42 54 Q-64 44 -72 2Z" fill="#2e2724"/>
@@ -142,15 +153,12 @@ const chars = [
            <path d="M10 -38 Q26 -44 42 -36" stroke="#1d1816" stroke-width="7" fill="none" stroke-linecap="round"/>`,
     glasses: `<g stroke="#121212" stroke-width="5" fill="rgba(200,220,255,.18)">
                <rect x="-50" y="-26" width="42" height="32" rx="7"/><rect x="8" y="-26" width="42" height="32" rx="7"/></g>
-              <path d="M-8 -14 Q0 -19 8 -14 M-50 -16 L-70 -12 M50 -16 L70 -12" stroke="#121212" stroke-width="4" fill="none"/>`,
+              <path d="M-8 -14 Q0 -19 8 -14 M-50 -16 L-68 -12 M50 -16 L68 -12" stroke="#121212" stroke-width="4" fill="none"/>`,
     nose: `<path d="M-2 0 Q-14 24 -4 30 Q4 33 10 28" stroke="#c48d68" stroke-width="4" fill="none" stroke-linecap="round"/>`,
     mouthY: 50, mouthRx: 15, mustache: `<path d="M-26 40 Q-12 32 0 36 Q12 32 26 40 Q12 38 0 41 Q-12 38 -26 40Z" fill="#2e2724"/>`,
-    tie: '', extra: '',
-    line: 'Bence o pozisyon net penaltı!'
-  },
-  { // 2) Orta: yeni karakter — kel, beyaz pala bıyıklı, tüvit ceket, papyon
-    x: 640, skin: '#e7b48c', skinShade: '#cf9670', jacket: 'url(#tweed)', jacketDark: '#5a341d',
-    shirt: '#f4ecd8', side: 1, faceRx: 76, faceRy: 82, torsoW: 1.22,
+    tie: '' },
+  { x: 640, skin: '#e7b48c', skinShade: '#cf9670', jacket: 'url(#tweed)', jacketDark: '#5a341d', trousers: '#3b2a1c',
+    shirt: '#f4ecd8', side: 1, face: 0, faceRx: 76, faceRy: 82, torsoW: 1.22,
     hair: `<ellipse cx="-66" cy="-12" rx="20" ry="30" fill="#f1f1f1"/>
            <ellipse cx="66" cy="-12" rx="20" ry="30" fill="#f1f1f1"/>
            <ellipse cx="-26" cy="-60" rx="22" ry="10" fill="#fff" opacity=".45" transform="rotate(-25 -26 -60)"/>`,
@@ -161,13 +169,9 @@ const chars = [
     nose: `<ellipse cx="0" cy="18" rx="15" ry="13" fill="#d98f6c"/><ellipse cx="-4" cy="13" rx="5" ry="3" fill="#fff" opacity=".4"/>`,
     mouthY: 54, mouthRx: 17,
     mustache: `<path d="M0 32 Q-22 24 -44 34 Q-64 44 -70 26 Q-66 50 -44 48 Q-20 46 0 40 Q20 46 44 48 Q66 50 70 26 Q64 44 44 34 Q22 24 0 32Z" fill="#f6f6f6" stroke="#d8d8d8" stroke-width="2"/>`,
-    tie: `<g fill="#b3122a"><polygon points="0,412 -26,398 -26,428"/><polygon points="0,412 26,398 26,428"/><circle cx="0" cy="412" r="7"/></g>`,
-    extra: '',
-    line: 'Yok canım, önce faul var!'
-  },
-  { // 3) Sağdaki: yeni karakter — turuncu kabarık saç, çilli, petrol yeşili takım, hardal kravat
-    x: 1010, skin: '#f6d2b5', skinShade: '#e2b293', jacket: '#1e7372', jacketDark: '#155453',
-    shirt: '#ffffff', side: -1, faceRx: 64, faceRy: 88, torsoW: 0.95,
+    tie: `<g fill="#b3122a"><polygon points="0,412 -26,398 -26,428"/><polygon points="0,412 26,398 26,428"/><circle cx="0" cy="412" r="7"/></g>` },
+  { x: 1030, skin: '#f6d2b5', skinShade: '#e2b293', jacket: '#1e7372', jacketDark: '#155453', trousers: '#123c3c',
+    shirt: '#ffffff', side: -1, face: -0.7, faceRx: 64, faceRy: 88, torsoW: 0.95,
     hair: `<path d="M-66 -18 Q-80 -92 -20 -100 Q24 -158 92 -122 Q62 -112 70 -70 Q76 -44 66 -18 Q58 -62 22 -66 Q-36 -64 -66 -18Z" fill="#e06a26"/>
            <path d="M-10 -100 Q30 -140 80 -122" stroke="#f39a55" stroke-width="6" fill="none" stroke-linecap="round"/>`,
     beard: `<g fill="#c96f4a" opacity=".7"><circle cx="-36" cy="16" r="3"/><circle cx="-28" cy="24" r="2.5"/><circle cx="-44" cy="24" r="2.5"/>
@@ -177,200 +181,198 @@ const chars = [
     glasses: '',
     nose: `<path d="M2 -2 L-8 24 L6 26" stroke="#d29a78" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
     mouthY: 52, mouthRx: 14, mustache: '',
-    tie: `<polygon points="-10,402 10,402 14,418 0,520 -14,418" fill="#e0a82e"/><polygon points="-10,402 10,402 6,416 -6,416" fill="#c58f1d"/>`,
-    extra: '',
-    line: 'Beyler, bir de VAR\'a bakalım...'
-  }
+    tie: `<polygon points="-10,402 10,402 14,418 0,520 -14,418" fill="#e0a82e"/><polygon points="-10,402 10,402 6,416 -6,416" fill="#c58f1d"/>` }
 ];
 
-/* ---------- SVG oluşturma ---------- */
+// analiz kağıdı (yazısız: çizgiler, mini saha diyagramı / bar grafik)
+function paperSVG(k) {
+  const lines = [0, 1, 2, 3].map(j => `<rect x="-40" y="${-58 + j * 12}" width="${j % 2 ? 56 : 74}" height="5" rx="2" fill="#9aa3b3"/>`).join('');
+  const chart = k % 2 === 0
+    ? `<g transform="translate(-40,0)"><rect width="80" height="52" fill="#3fa45f"/><path d="M40 0V52M0 26H80" stroke="#fff" stroke-width="2"/>
+         <circle cx="40" cy="26" r="9" fill="none" stroke="#fff" stroke-width="2"/>
+         <path d="M14 40 L32 18 L58 30" stroke="#ffde3b" stroke-width="3" fill="none"/><circle cx="58" cy="30" r="4" fill="#e0262f"/></g>`
+    : `<g transform="translate(-40,0)">${[22, 38, 14, 46, 30].map((h, j) => `<rect x="${j * 16 + 2}" y="${52 - h}" width="11" height="${h}" fill="${j === 3 ? '#e0262f' : '#3a5bd9'}"/>`).join('')}
+         <path d="M0 52H80" stroke="#555" stroke-width="2"/></g>`;
+  return `<rect x="-46" y="-74" width="100" height="136" rx="3" fill="#e9eaee" stroke="#c9ccd3" stroke-width="2"/>
+          <rect x="-50" y="-70" width="100" height="136" rx="3" fill="#fbfbf7" stroke="#c9ccd3" stroke-width="2"/>
+          ${lines}${chart}`;
+}
+
 function buildChar(c, i) {
-  const w = c.torsoW;
-  const sx = v => (v * w).toFixed(1);
-  const R = c.faceRx;
+  const w = c.torsoW, sx = v => (v * w).toFixed(1), R = c.faceRx, sd = c.side;
   return `
-  <g id="char${i}" transform="translate(${c.x},0)">
+  <g transform="translate(${c.x},${TY}) scale(${S})">
+    <!-- bar taburesi + bacaklar -->
+    <g>
+      <rect x="-8" y="600" width="16" height="350" fill="#aab2c0"/>
+      <ellipse cx="0" cy="948" rx="90" ry="18" fill="#2a2f3c"/>
+      <ellipse cx="0" cy="820" rx="78" ry="16" fill="none" stroke="#c7cfdb" stroke-width="8"/>
+      <rect x="-74" y="600" width="58" height="218" rx="24" fill="${c.trousers}"/>
+      <rect x="16" y="600" width="58" height="218" rx="24" fill="${c.trousers}"/>
+      <ellipse cx="-50" cy="826" rx="40" ry="17" fill="#111"/>
+      <ellipse cx="50" cy="826" rx="40" ry="17" fill="#111"/>
+      <rect x="-150" y="420" width="300" height="190" rx="40" fill="#1b1b22"/>
+      <ellipse cx="0" cy="604" rx="140" ry="26" fill="#22222b"/>
+    </g>
     <g id="body${i}">
-      <!-- gövde -->
-      <path d="M${sx(-130)} 600 L${sx(-122)} 460 Q${sx(-116)} 412 ${sx(-62)} 398 L${sx(62)} 398 Q${sx(116)} 412 ${sx(122)} 460 L${sx(130)} 600Z" fill="${c.jacket}"/>
+      <path d="M${sx(-130)} 640 L${sx(-122)} 460 Q${sx(-116)} 412 ${sx(-62)} 398 L${sx(62)} 398 Q${sx(116)} 412 ${sx(122)} 460 L${sx(130)} 640Z" fill="${c.jacket}"/>
       <path d="M-44 396 L0 486 L44 396Z" fill="${c.shirt}"/>
       <path d="M-24 384 L0 420 L-30 430Z M24 384 L0 420 L30 430Z" fill="${c.shirt}" stroke="rgba(0,0,0,.15)" stroke-width="2"/>
       ${c.tie}
       <path d="M-46 398 L0 494 L-26 540 L${sx(-66)} 420Z" fill="${c.jacketDark}"/>
       <path d="M46 398 L0 494 L26 540 L${sx(66)} 420Z" fill="${c.jacketDark}"/>
       <rect x="-22" y="356" width="44" height="44" fill="${c.skinShade}"/>
+      <!-- kağıt tutan kol -->
+      <path d="M${-118 * sd * w} 470 Q${-110 * sd} 560 ${-52 * sd} 540" stroke="${c.jacketDark}" stroke-width="50" fill="none" stroke-linecap="round"/>
+      <g id="paper${i}">
+        ${paperSVG(i)}
+        <ellipse cx="${-4 * sd}" cy="68" rx="24" ry="20" fill="${c.skin}" stroke="${c.skinShade}" stroke-width="2"/>
+        <ellipse cx="${8 * sd}" cy="56" rx="8" ry="13" fill="${c.skin}" stroke="${c.skinShade}" stroke-width="2"/>
+      </g>
       <!-- jest yapan kol -->
       <g id="arm${i}">
         <rect x="-24" y="-122" width="48" height="132" rx="22" fill="${c.jacket}" stroke="${c.jacketDark}" stroke-width="4"/>
         <rect x="-22" y="-134" width="44" height="16" rx="6" fill="${c.shirt}"/>
         <ellipse cx="0" cy="-156" rx="23" ry="27" fill="${c.skin}"/>
-        <ellipse cx="${-20 * c.side}" cy="-150" rx="8" ry="14" fill="${c.skin}" stroke="${c.skinShade}" stroke-width="2"/>
-        <rect x="-4" y="-198" width="12" height="34" rx="6" fill="${c.skin}" stroke="${c.skinShade}" stroke-width="2"/>
+        <ellipse cx="${-20 * sd}" cy="-150" rx="8" ry="14" fill="${c.skin}" stroke="${c.skinShade}" stroke-width="2"/>
+        ${[-15, -5, 5, 15].map((fx, j) => `<rect x="${fx - 5}" y="${-190 + [6, 0, 1, 8][j]}" width="10" height="30" rx="5" fill="${c.skin}" stroke="${c.skinShade}" stroke-width="2" transform="rotate(${fx * 0.8} ${fx} -160)"/>`).join('')}
+        <ellipse cx="0" cy="-152" rx="22" ry="22" fill="${c.skin}"/>
       </g>
       <!-- kafa -->
       <g id="head${i}">
         <ellipse cx="${-R + 2}" cy="6" rx="13" ry="19" fill="${c.skinShade}"/>
         <ellipse cx="${R - 2}" cy="6" rx="13" ry="19" fill="${c.skinShade}"/>
         <ellipse cx="0" cy="0" rx="${R}" ry="${c.faceRy}" fill="${c.skin}"/>
-        ${c.beard}
+        <g id="feat${i}">
+          ${c.beard}
+          <g id="eyeL${i}"><ellipse cx="-27" cy="-10" rx="14" ry="16" fill="#fff"/><circle id="pupL${i}" cx="-27" cy="-8" r="6.5" fill="#1b1b1b"/></g>
+          <g id="eyeR${i}"><ellipse cx="27" cy="-10" rx="14" ry="16" fill="#fff"/><circle id="pupR${i}" cx="27" cy="-8" r="6.5" fill="#1b1b1b"/></g>
+          <g id="brow${i}">${c.brow}</g>
+          ${c.nose}
+          <ellipse id="mouth${i}" cx="0" cy="${c.mouthY}" rx="${c.mouthRx}" ry="3" fill="#5b1414"/>
+          ${c.mustache}
+          ${c.glasses}
+        </g>
         ${c.hair}
-        <g id="eyeL${i}"><ellipse cx="-27" cy="-10" rx="14" ry="16" fill="#fff"/><circle id="pupL${i}" cx="-27" cy="-8" r="6.5" fill="#1b1b1b"/></g>
-        <g id="eyeR${i}"><ellipse cx="27" cy="-10" rx="14" ry="16" fill="#fff"/><circle id="pupR${i}" cx="27" cy="-8" r="6.5" fill="#1b1b1b"/></g>
-        <g id="brow${i}">${c.brow}</g>
-        ${c.nose}
-        <ellipse id="mouth${i}" cx="0" cy="${c.mouthY}" rx="${c.mouthRx}" ry="3" fill="#5b1414"/>
-        ${c.mustache}
-        ${c.glasses}
-        ${c.extra}
       </g>
     </g>
   </g>`;
 }
 $('chars').innerHTML = chars.map(buildChar).join('');
 
-// masa üstü aksesuarlar + dinlenen eller
-$('deskProps').innerHTML = chars.map((c, i) => {
-  const hx = c.x - 72 * c.side;
-  return `<ellipse cx="${hx}" cy="556" rx="28" ry="14" fill="${c.skin}" stroke="${c.skinShade}" stroke-width="2"/>
-          <rect x="${hx - 22}" y="548" width="16" height="10" rx="4" fill="${c.shirt}" opacity=".9"/>`;
-}).join('') + `
-  <!-- kağıtlar -->
-  <g transform="translate(360,550) rotate(-6)"><rect x="-40" y="-8" width="80" height="16" fill="#fff"/><rect x="-36" y="-12" width="80" height="16" fill="#f3f3f3"/></g>
-  <!-- kupa + buhar -->
-  <g transform="translate(740,540)">
-    <rect x="-18" y="-30" width="36" height="40" rx="6" fill="#c8102e"/>
-    <path d="M18 -20 Q34 -20 34 -6 Q34 6 18 4" stroke="#c8102e" stroke-width="6" fill="none"/>
-    <path id="steam1" d="M-6 -36 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>
-    <path id="steam2" d="M8 -36 q-8 -12 0 -24 q8 -12 0 -24" stroke="#fff" stroke-width="4" fill="none" opacity=".4" stroke-linecap="round"/>
-  </g>
-  <!-- mikrofonlar -->
-  ${chars.map(c => `<g transform="translate(${c.x + 36 * c.side},548)">
-      <rect x="-3" y="-60" width="6" height="60" fill="#333"/>
-      <rect x="-9" y="-86" width="18" height="30" rx="9" fill="#222"/>
-      <rect x="-12" y="-62" width="24" height="10" rx="2" fill="#c8102e"/></g>`).join('')}
-  <!-- tablet -->
-  <g transform="translate(1110,552) rotate(4)"><rect x="-34" y="-10" width="68" height="18" rx="3" fill="#222"/></g>`;
+// video duvar karoları
+$('tiles').innerHTML = Array.from({length: 10}, (_, k) => `<path d="M${95 + k * 110} 0V445"/>`).join('') +
+  Array.from({length: 4}, (_, k) => `<path d="M95 ${110 + k * 110}H1185"/>`).join('');
 
-// tavan ışıkları
-$('ceilingLights').innerHTML = Array.from({length: 9}, (_, k) =>
-  `<circle cx="${80 + k * 140}" cy="30" r="9" fill="#fff7d6" filter="url(#glow)"/>`).join('');
+// masa ön cam kromları
+const deskY = (x, off) => { const t = (x - 110) / 1060; return 442 + off + 188 * t * (1 - t); };
+let chrome = '';
+for (const off of [38, 88, 150, 210]) chrome += `<path d="M112 ${442 + off} Q640 ${536 + off} 1168 ${442 + off}" stroke-width="${off > 100 ? 3 : 5}" opacity=".75"/>`;
+for (const x of [250, 430, 640, 850, 1030]) chrome += `<path d="M${x} ${deskY(x, 6).toFixed(1)} V700" stroke-width="3" opacity=".45"/>`;
+$('chrome').innerHTML = chrome;
 
-// konuşma balonları
-$('bubbles').innerHTML = chars.map((c, i) => {
-  const bx = c.x + (i === 0 ? 40 : i === 2 ? -60 : 0);
-  const bw = 400, bh = 72, by = 54;
-  const tx = c.x + (i === 2 ? -20 : 10);
-  return `<g id="bubble${i}" style="transform-origin:${tx}px 175px">
-    <rect x="${bx - bw / 2}" y="${by}" width="${bw}" height="${bh}" rx="34" fill="#fff" stroke="#111" stroke-width="4"/>
-    <path d="M${tx - 22} ${by + bh - 2} L${tx} 175 L${tx + 14} ${by + bh - 2}Z" fill="#fff" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
-    <rect x="${tx - 20}" y="${by + bh - 8}" width="32" height="10" fill="#fff"/>
-    <text x="${bx}" y="${by + 46}" text-anchor="middle" font-size="27" font-weight="bold" fill="#111">${c.line}</text>
-  </g>`;
-}).join('');
-chars.forEach((c, i) => {
-  const g = $('bubble' + i), txt = g.querySelector('text'), r = g.querySelector('rect');
-  const bw = txt.getComputedTextLength() + 70, bx = +txt.getAttribute('x');
-  r.setAttribute('x', bx - bw / 2); r.setAttribute('width', bw);
-});
+// masa üstü: bardaklar, laptop, tablet
+const cup = (x, y) => `<g transform="translate(${x},${y})"><path d="M-9 -22 H9 L7 0 H-7Z" fill="#fff"/><ellipse cx="0" cy="-22" rx="9" ry="3" fill="#ddd"/></g>`;
+$('deskProps').innerHTML = cup(345, 446) + cup(372, 450) + cup(560, 456) + cup(740, 456) + cup(905, 446) + `
+  <g transform="translate(1080,440)"><path d="M-48 0 L-44 -46 H44 L48 0Z" fill="#23262e"/><path d="M-44 -46 H44" stroke="#4a4f5c" stroke-width="2"/>
+    <circle cx="0" cy="-24" r="5" fill="#3a3f4a"/><rect x="-54" y="0" width="108" height="5" rx="2" fill="#8d94a3"/></g>
+  <g transform="translate(205,432) rotate(-4)"><rect x="-34" y="-6" width="68" height="10" rx="2" fill="#111"/></g>`;
 
-// kayan yazı: tek tekrar genişliği kadar kayar → kusursuz loop
-const tickUnit = '  ⚽ Maç sonu değerlendirmeleri  •  Haftanın en güzel golleri  •  Transfer gündemi  •  Hakem kararları masada  •  Taraftarın sesi  ';
-const ticker = $('ticker');
-ticker.textContent = tickUnit.repeat(4);
-const tmp = document.createElementNS(NS, 'text');
-tmp.setAttribute('font-size', '17'); tmp.setAttribute('font-weight', 'bold');
-tmp.style.whiteSpace = 'pre'; ticker.style.whiteSpace = 'pre';
-tmp.textContent = tickUnit; $('stage').appendChild(tmp);
-const tickW = tmp.getComputedTextLength(); tmp.remove();
-
-/* ---------- Animasyon yardımcıları ---------- */
+/* ---------- Animasyon ---------- */
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const lerp = (a, b, k) => a + (b - a) * k;
 const env = (u, r = 0.35) => smooth(0, r, u) * (1 - smooth(SEG - r, SEG, u));
 
-const blinks = [[1.3, 5.9], [0.5, 4.0, 7.2], [2.4, 6.6, 8.3]];
-function blink(i, t) {
-  let s = 1;
-  for (const b of blinks[i]) { const d = Math.abs(t - b); if (d < 0.13) s = Math.min(s, 0.1 + 0.9 * d / 0.13); }
-  return s;
-}
+const blinks = [[1.3, 5.9, 10.2, 14.8], [0.5, 4.0, 8.1, 12.6, 16.9], [2.4, 6.6, 11.3, 15.6]];
+const blink = (i, t) => blinks[i].reduce((s, b) => { const d = Math.abs(t - b); return d < 0.13 ? Math.min(s, 0.1 + 0.9 * d / 0.13) : s; }, 1);
 function lookDir(i, s) {
   if (i === s) return i === 0 ? 0.6 : i === 2 ? -0.6 : 0;
   return Math.sign(chars[s].x - chars[i].x);
 }
+// dinlerken ara ara kağıda bakış
+const paperGlances = [[[7.0, 8.4], [15.4, 16.6]], [[0.6, 1.8], [13.0, 14.2]], [[4.2, 5.4], [10.0, 11.4]]];
+const glance = (i, t) => paperGlances[i].reduce((g, [a, b]) => Math.max(g, smooth(a, a + 0.3, t) * (1 - smooth(b - 0.3, b, t))), 0);
+
+// kamera planları
+const SHOTS = [
+  u => ({ cx: 640, cy: 360, z: 1 + 0.04 * u / SEG }),         // geniş açılış
+  u => ({ cx: 640, cy: 290, z: 2.5 }),                        // orta yakın
+  u => ({ cx: 835, cy: 310, z: 1.75 }),                       // ikili
+  u => ({ cx: 600 + 80 * u / SEG, cy: 350, z: 1.12 }),        // geniş kaydırma
+  u => ({ cx: 270, cy: 290, z: 2.5 }),                        // sol yakın
+  u => ({ cx: 1010, cy: 290, z: 2.5 })                         // sağ yakın
+];
+function camera(k, u, t) {
+  let { cx, cy, z } = CAM_WIDE ? { cx: 640, cy: 360, z: 1 } : SHOTS[k](u);
+  if (z > 1.3) { cx += 4 * Math.sin(W(5) * t); cy += 3 * Math.sin(W(7) * t + 1); } // elde kamera hissi
+  cx = clamp(cx, 640 / z, 1280 - 640 / z); cy = clamp(cy, 360 / z, 720 - 360 / z);
+  $('world').setAttribute('transform', `translate(640,360) scale(${z.toFixed(4)}) translate(${(-cx).toFixed(2)},${(-cy).toFixed(2)})`);
+}
 
 function renderAt(t) {
   t = ((t % T) + T) % T;
-  const s = Math.floor(t / SEG) % 3, u = t - s * SEG, p = (s + 2) % 3;
+  const k = Math.floor(t / SEG) % ORDER.length, u = t - k * SEG;
+  const s = ORDER[k], p = ORDER[(k + ORDER.length - 1) % ORDER.length];
   const turnBlend = smooth(0, 0.5, u);
 
   chars.forEach((c, i) => {
     const talk = i === s ? env(u) : 0;
     const dir = lerp(lookDir(i, p), lookDir(i, s), turnBlend);
+    const gl = i === s ? 0 : glance(i, t);
     const ph = i * 1.7;
 
-    // nefes / gövde
-    const breathe = 2 * Math.sin(W(3) * t + ph) - 3 * talk * Math.abs(Math.sin(W(8) * t));
+    const breathe = 2 * Math.sin(W(6) * t + ph) - 3 * talk * Math.abs(Math.sin(W(16) * t));
     $('body' + i).setAttribute('transform', `translate(0,${breathe.toFixed(2)})`);
 
-    // kafa
-    const nod = (1 - talk) * 1.8 * Math.sin(W(4) * t + ph);
-    const bob = talk * (5 * Math.sin(W(10) * t) + 2 * Math.sin(W(17) * t));
-    const rot = nod + bob + 4 * dir;
-    const hy = 292 + (1 - talk) * 1.5 * Math.sin(W(4) * t + ph) - talk * 3 * Math.abs(Math.sin(W(9) * t));
+    const nod = (1 - talk) * 1.8 * Math.sin(W(8) * t + ph);
+    const bob = talk * (5 * Math.sin(W(20) * t) + 2 * Math.sin(W(34) * t));
+    const rot = nod + bob + 4 * dir - 6 * gl * c.side;
+    const hy = 292 + (1 - talk) * 1.5 * Math.sin(W(8) * t + ph) - talk * 3 * Math.abs(Math.sin(W(18) * t)) + 6 * gl;
     $('head' + i).setAttribute('transform', `translate(${(5 * dir).toFixed(2)},${hy.toFixed(2)}) rotate(${rot.toFixed(2)})`);
 
-    // gözler
-    const bl = blink(i, t);
-    for (const [side, ex] of [['L', -27], ['R', 27]]) {
-      $('eye' + side + i).setAttribute('transform', `translate(${ex},-10) scale(1,${bl.toFixed(3)}) translate(${-ex},10)`);
-      $('pup' + side + i).setAttribute('cx', (ex + 6 * dir).toFixed(2));
-    }
-    // kaşlar
-    $('brow' + i).setAttribute('transform', `translate(0,${(-6 * talk * (0.6 + 0.4 * Math.sin(W(6) * t))).toFixed(2)})`);
+    // yüz yönü (3/4 görünüm hissi)
+    const fx = 14 * lerp(c.face + 0.35 * dir, -c.side * 0.6, gl);
+    $('feat' + i).setAttribute('transform', `translate(${fx.toFixed(2)},${(4 * gl).toFixed(2)})`);
 
-    // ağız
-    const flap = Math.abs(Math.sin(W(22) * t)) * (0.65 + 0.35 * Math.sin(W(7) * t + 1));
+    const bl = blink(i, t);
+    for (const [sd, ex] of [['L', -27], ['R', 27]]) {
+      $('eye' + sd + i).setAttribute('transform', `translate(${ex},-10) scale(1,${bl.toFixed(3)}) translate(${-ex},10)`);
+      $('pup' + sd + i).setAttribute('cx', (ex + lerp(6 * dir, -4 * c.side, gl)).toFixed(2));
+      $('pup' + sd + i).setAttribute('cy', (-8 + 7 * gl).toFixed(2));
+    }
+    $('brow' + i).setAttribute('transform', `translate(0,${(-6 * talk * (0.6 + 0.4 * Math.sin(W(12) * t)) + 3 * gl).toFixed(2)})`);
+
+    const flap = Math.abs(Math.sin(W(44) * t)) * (0.65 + 0.35 * Math.sin(W(14) * t + 1));
     $('mouth' + i).setAttribute('ry', (3 + 15 * talk * flap).toFixed(2));
     $('mouth' + i).setAttribute('rx', (c.mouthRx - 3 * talk * flap).toFixed(2));
 
-    // kol (konuşan el kol hareketi yapar)
+    // jest kolu: dinlerken yanda aşağıda, konuşurken kalkar
     const armT = i === s ? env(u, 0.5) : 0;
-    const rest = 20 * c.side;
-    const active = c.side * (14 + 18 * Math.sin(W(11) * t) + 8 * Math.sin(W(5) * t));
-    const ang = lerp(rest, active, armT);
-    $('arm' + i).setAttribute('transform', `translate(${92 * c.side},${800 - 370 * armT}) rotate(${ang.toFixed(2)})`);
+    const rest = 172 * c.side;
+    const active = c.side * (22 + 18 * Math.sin(W(22) * t) + 8 * Math.sin(W(10) * t));
+    $('arm' + i).setAttribute('transform', `translate(${(100 * c.side * c.torsoW).toFixed(1)},${452 - 10 * armT}) rotate(${lerp(rest, active, armT).toFixed(2)})`);
 
-    // balon
-    const pop = i === s ? env(u, 0.3) : 0;
-    const b = $('bubble' + i);
-    b.style.opacity = pop.toFixed(3);
-    b.style.transform = `scale(${(0.6 + 0.4 * pop + 0.03 * Math.sin(W(9) * t) * pop).toFixed(3)})`;
+    // analiz kağıdı
+    const lift = 24 * gl + 10 * talk * Math.abs(Math.sin(W(12) * t));
+    const pr = -c.side * (10 + 6 * gl) + talk * 6 * Math.sin(W(14) * t) * c.side + 1.2 * Math.sin(W(6) * t + ph);
+    $('paper' + i).setAttribute('transform', `translate(${-60 * c.side},${(452 - lift).toFixed(2)}) rotate(${pr.toFixed(2)})`);
   });
 
-  // dekor
-  $('ballSpin').setAttribute('transform', `rotate(${(360 * 2 * t / T).toFixed(2)})`);
-  $('ball').setAttribute('transform', `translate(640,${(255 + 8 * Math.sin(W(4) * t)).toFixed(2)})`);
-  $('leds').setAttribute('opacity', (0.65 + 0.35 * Math.sin(W(6) * t)).toFixed(3));
-  $('liveDot').setAttribute('opacity', (0.5 + 0.5 * Math.sin(W(9) * t)).toFixed(3));
-  ['steam1', 'steam2'].forEach((id, k) => {
-    const v = ((t / T) * 6 + k * 0.5) % 1;
-    $(id).setAttribute('transform', `translate(0,${(-v * 18).toFixed(2)})`);
-    $(id).setAttribute('opacity', ((1 - v) * 0.55 * smooth(0, 0.2, v)).toFixed(3));
-  });
-  ticker.setAttribute('x', (110 - tickW * (t / T) * 1).toFixed(2));
+  // dekor hareketleri
+  $('shapes').setAttribute('transform', `translate(${(18 * Math.sin(W(1) * t)).toFixed(2)},${(6 * Math.sin(W(2) * t)).toFixed(2)})`);
+  $('sweepBar').setAttribute('x', (-300 + 1900 * ((t / T * 2) % 1)).toFixed(1));
+  $('leds').setAttribute('opacity', (0.7 + 0.3 * Math.sin(W(8) * t)).toFixed(3));
+
+  camera(k, u, t);
 }
 
 window.renderAt = renderAt;
-window.__frameMode = new URLSearchParams(location.search).has('frames');
-if (!window.__frameMode) {
+if (!params.has('frames')) {
   const t0 = performance.now();
   const loop = now => { renderAt((now - t0) / 1000); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
-} else {
-  renderAt(0);
-}
+} else renderAt(0);
 </script>
 </body>
 </html>
