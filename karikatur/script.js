@@ -1,37 +1,147 @@
 /*
-  MAÇ MASASI – 8 Aralık 2026 bölüm senaryosu
+  MAÇ MASASI – 8 Aralık 2026 bölümü
   Kaynak: "Maç Masası" günlük verisi (Şampiyonlar Ligi 6. hafta)
 
-  Karakterler
-   0 = Kerem  (sol, gözlüklü/sakallı)  – sunucu
-   1 = Hüsnü Hoca (orta, beyaz bıyıklı) – tecrübeli yorumcu
-   2 = Ozan   (sağ, turuncu saçlı)      – istatistikçi
+  Karakterler: 0 = Kerem (sol, sunucu) · 1 = Hüsnü Hoca (orta, yorumcu) · 2 = Ozan (sağ, istatistikçi)
 
-  shot: wide | widePan | cuL | cuM | cuR | twoLM | twoMR
-  dur:  (isteğe bağlı) saniye. Ses kaydı gelince gerçek süreyle değiştirilecek;
-        boşsa kelime sayısından tahmin edilir.
+  Her maçta kritik 3 veriyi sunacak kişi rastgele seçilir (tohum: SEED, ?seed=... ile değiştirilebilir).
+  Satır alanları:
+    s      konuşan (0/1/2) – 'P' = veri sunucusu, 'X'/'Y' = diğer iki kişi
+    text   replik
+    panel  { type: 'intro'|'match'|'outro', m: maç no, rows: açık satır sayısı, hl: vurgulanan satır, verdict: tercih göster }
+    dur    (isteğe bağlı) gerçek ses süresi, saniye
 */
-window.SCRIPT = [
-  { s: 0, shot: 'wide',    text: "İyi akşamlar, Maç Masası'na hoş geldiniz! Bu akşam Şampiyonlar Ligi'nde altıncı hafta var. Dokuz maçın içinden en sağlam gördüğümüz üç maçı seçtik." },
-  { s: 1, shot: 'cuM',     text: "Hoş bulduk. Ama baştan söyleyeyim: futbolda garanti yoktur. Biz sadece ihtimali en yüksek olanları konuşacağız." },
-  { s: 2, shot: 'cuR',     text: "Rakamlar hazır hocam. İlk maçımız Münih'te: Bayern Münih – Slavia Prag." },
-  { s: 0, shot: 'twoLM',   text: "Hocam, Bayern'de eksik çok. Kane yok, Neuer yok, Musiala yok. Yine de favori mi?" },
-  { s: 1, shot: 'cuM',     text: "Favori ne kelime! Bayern lig aşamasında evinde kırk maçtır yenilmiyor. Slavia ise Şampiyonlar Ligi'nde deplasmanda hiç kazanamadı. On iki maç, sıfır galibiyet." },
-  { s: 2, shot: 'twoMR',   text: "Oranlar da aynı şeyi söylüyor: Bayern'in kazanma ihtimali yüzde seksen iki civarında. Maç başı yedi buçuk isabetli şut çekiyor, rakibine sadece üç tane veriyor." },
-  { s: 1, shot: 'cuM',     text: "Olise var, Kimmich var. Kane'siz de bu maçı alırlar. Tek risk, Slavia'nın duran topları." },
-  { s: 0, shot: 'widePan', text: "Yani ilk tercihimiz net: Bayern kazanır. İkinci maça geçelim: Villarreal – Sabah." },
-  { s: 2, shot: 'cuR',     text: "Bu da günün en tek taraflı maçlarından biri. Sabah son üç Avrupa maçında on gol yedi. Deplasmanda iki maçta bire sekizlik averajı var." },
-  { s: 1, shot: 'twoMR',   text: "Villarreal de tüm kulvarlarda dört maçtır kazanıyor. Ama dikkat, evinde pek parlak değil; PSG'ye altı gol yedi." },
-  { s: 0, shot: 'cuL',     text: "O zaman burada da ev sahibi mi diyoruz?" },
-  { s: 2, shot: 'cuR',     text: "Diyoruz. Oranlara göre Villarreal yüzde seksen iki. Sabah maç başı neredeyse on isabetli şut yiyor. Bu tabloda sürpriz zor." },
-  { s: 1, shot: 'cuM',     text: "Sabah bir teselli golü bulabilir, ama maçı Villarreal kazanır." },
-  { s: 0, shot: 'wide',    text: "Ve gecenin dev maçı: Barcelona – Manchester City. Burada kimin kazanacağını değil, başka bir şeyi seçtik." },
-  { s: 1, shot: 'twoLM',   text: "Aynen öyle. Bu maçta sonuç açık değil, ama gol bol olur. Barcelona Avrupa'da beş maçta on sekiz gol attı." },
-  { s: 2, shot: 'cuR',     text: "Şuna da bakın: Barcelona'nın son on iki maçının on birinde iki takım da gol buldu. City de deplasmanda iki maçta iki galibiyet aldı ve yedi maçtır gol atıyor." },
-  { s: 0, shot: 'cuL',     text: "Ama Barcelona'da Lamine Yamal, Pedri ve De Jong yok." },
-  { s: 1, shot: 'cuM',     text: "Doğru, o yüzden orta saha dengesi bozulur. Karşıda da Haaland var. Bence iki takım da gol atar, maç üç golün üzerinde biter." },
-  { s: 2, shot: 'twoMR',   text: "Model de iki buçuk üst için yüzde yetmiş dokuz diyor. Üçüncü tercihimiz: Barcelona – City, iki buçuk üst." },
-  { s: 0, shot: 'cuL',     text: "Özetleyelim: Bayern kazanır, Villarreal kazanır, Barcelona – City'de iki buçuk üst. Hocam, son söz?" },
-  { s: 1, shot: 'cuM',     text: "Son söz şu: bunlar ihtimal, kesinlik değil. Keyifle izleyin, sorumlu oynayın." },
-  { s: 0, shot: 'wide',    text: "Maç Masası'ndan bu akşamlık bu kadar. İyi seyirler!" }
-];
+(function () {
+  const params = new URLSearchParams(location.search);
+  const SEED = params.get('seed') || '2026-12-08';
+
+  const NAMES = ['Kerem', 'Hüsnü Hoca', 'Ozan'];
+  const CALL = ['Kerem', 'Hocam', 'Ozan'];
+
+  const MATCHES = [
+    {
+      league: 'UEFA ŞAMPİYONLAR LİGİ · 23:00', home: 'BAYERN MÜNİH', away: 'SLAVIA PRAG',
+      hc: '#e0262f', ac: '#c9ced8',
+      rows: [
+        { label: 'KAZANMA İHTİMALİ', h: '%82', a: '%6', hv: 82, av: 6 },
+        { label: 'MAÇ BAŞI İSABETLİ ŞUT', h: '7.4', a: '4.8', hv: 7.4, av: 4.8 },
+        { label: 'SERİ', h: 'Evde 40 maçtır yenilmiyor', a: "ŞL'de 12 deplasmanda 0 galibiyet" }
+      ],
+      pick: 'Bayern kazanır (MS1)', pickShort: 'Bayern kazanır'
+    },
+    {
+      league: 'UEFA ŞAMPİYONLAR LİGİ · 20:45', home: 'VILLARREAL', away: 'SABAH',
+      hc: '#f2c200', ac: '#3a8ee6',
+      rows: [
+        { label: 'KAZANMA İHTİMALİ', h: '%82', a: '%6', hv: 82, av: 6 },
+        { label: 'YEDİĞİ İSABETLİ ŞUT (MAÇ BAŞI)', h: '5.6', a: '9.8', hv: 5.6, av: 9.8, lowBetter: true },
+        { label: 'FORM', h: '4 maçlık galibiyet serisi', a: 'Son 3 Avrupa maçında 10 gol yedi' }
+      ],
+      pick: 'Villarreal kazanır (MS1)', pickShort: 'Villarreal kazanır'
+    },
+    {
+      league: 'UEFA ŞAMPİYONLAR LİGİ · 23:00', home: 'BARCELONA', away: 'MANCHESTER CITY',
+      hc: '#a50044', ac: '#6cabdd',
+      rows: [
+        { label: 'MAÇ BAŞI GOL (ŞL)', h: '3.6', a: '2.8', hv: 3.6, av: 2.8 },
+        { label: 'KARŞILIKLI GOL', h: 'Son 12 maçın 11\'inde KG', a: '7 maçtır gol atıyor' },
+        { label: '2.5 ÜST İHTİMALİ (MODEL)', span: '%79' }
+      ],
+      pick: '2.5 Üst', pickShort: 'Barcelona – City 2.5 Üst'
+    }
+  ];
+
+  // basit tohumlu rastgele sayı üreteci
+  let h = 2166136261;
+  for (const ch of SEED) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  const rnd = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; };
+  const presenters = [];
+  for (let m = 0; m < 3; m++) {
+    let p; do { p = Math.floor(rnd() * 3); } while (m > 0 && p === presenters[m - 1]);
+    presenters.push(p);
+  }
+
+  const handover = p => p === 0
+    ? { s: 0, text: 'Önce kritik verilere bakalım. Üç rakam her şeyi anlatıyor.' }
+    : { s: 0, text: `${CALL[p]}, kritik verileri senden alalım.` };
+
+  const L = [];
+  const add = (s, text, panel) => L.push({ s, text, panel });
+
+  // AÇILIŞ
+  add(0, "İyi akşamlar, Maç Masası'na hoş geldiniz! Şampiyonlar Ligi'nde altıncı hafta var. Dokuz maçın içinden en sağlam gördüğümüz üç maçı seçtik.", { type: 'intro' });
+  add(1, 'Hoş bulduk. Baştan söyleyeyim: futbolda garanti yoktur. Biz ihtimali en yüksek olanları konuşacağız.', { type: 'intro' });
+
+  // MAÇ BLOKLARI
+  const blocks = [
+    {
+      open: [
+        [2, "Rakamlar hazır. İlk durağımız Münih: Bayern – Slavia Prag."],
+        [0, 'Bayern\'de eksik çok: Kane yok, Neuer yok, Musiala yok. Hocam, yine de favori mi?'],
+        [1, 'Favori ne kelime! Bu kadro eksikle bile Slavia\'dan iki gömlek üstün.']
+      ],
+      data: [
+        'Birinci veri, kazanma ihtimali. Oranlara göre Bayern yüzde seksen iki, Slavia sadece yüzde altı.',
+        'İkinci veri, isabetli şut. Bayern maç başı yedi buçuk isabetli şut çekiyor, Slavia beşi bile bulmuyor.',
+        "Üçüncü veri, seriler. Bayern evinde kırk maçtır yenilmiyor. Slavia ise Şampiyonlar Ligi'nde on iki deplasmanın hiçbirini kazanamadı."
+      ],
+      close: [
+        ['X', 'Bu tabloda sürpriz beklemek zor. Tek risk Slavia\'nın duran topları.', 2],
+        ['Y', 'O zaman ilk tercihimiz net: Bayern kazanır.', -1, true]
+      ]
+    },
+    {
+      open: [
+        [0, 'İkinci maçımız İspanya\'da: Villarreal – Sabah.'],
+        [2, 'Kâğıt üstünde günün en tek taraflı maçlarından biri.'],
+        [1, 'Ama Villarreal evinde pek parlak değil, PSG\'ye altı gol yedi. Onu da unutmayalım.']
+      ],
+      data: [
+        'Birinci veri, kazanma ihtimali. Villarreal yüzde seksen iki, Sabah yüzde altı.',
+        'İkinci veri, savunma. Sabah maç başı neredeyse on isabetli şut yiyor. Villarreal\'de bu sayı beş buçuk.',
+        'Üçüncü veri, form. Villarreal tüm kulvarlarda dört maçtır kazanıyor. Sabah son üç Avrupa maçında on gol yedi.'
+      ],
+      close: [
+        ['X', 'Sabah bir teselli golü bulabilir, ama maç Villarreal\'in.', 1],
+        ['Y', 'İkinci tercihimiz belli: Villarreal kazanır.', -1, true]
+      ]
+    },
+    {
+      open: [
+        [0, 'Ve gecenin dev maçı: Barcelona – Manchester City. Burada kazananı değil, başka bir şeyi seçtik.'],
+        [1, 'Aynen öyle. Sonuç açık değil, ama bu maçta gol bol olur.'],
+        [2, 'Üstelik Barcelona\'da Yamal, Pedri ve De Jong yok. Orta saha dengesi bozulabilir.']
+      ],
+      data: [
+        'Birinci veri, gol ortalaması. Barcelona Avrupa\'da maç başı üç buçuk gol atıyor, City neredeyse üç.',
+        'İkinci veri, karşılıklı gol. Barcelona\'nın son on iki maçının on birinde iki takım da gol buldu. City yedi maçtır gol atıyor.',
+        'Üçüncü veri, model. Bu maçta iki buçuk üst ihtimali yüzde yetmiş dokuz.'
+      ],
+      close: [
+        ['X', 'Karşıda Haaland var, Barcelona\'nın hücumu da çok üretken. Gol yağmuru bekliyorum.', 1],
+        ['Y', 'Üçüncü tercihimiz: Barcelona – City, iki buçuk üst.', -1, true]
+      ]
+    }
+  ];
+
+  blocks.forEach((b, m) => {
+    const P = presenters[m];
+    const others = [0, 1, 2].filter(i => i !== P);
+    const role = r => r === 'P' ? P : r === 'X' ? others[0] : r === 'Y' ? others[1] : r;
+    b.open.forEach(([s, text]) => add(s, text, { type: 'match', m, rows: 0, hl: -1 }));
+    const ho = handover(P);
+    add(ho.s, ho.text, { type: 'match', m, rows: 0, hl: -1 });
+    b.data.forEach((text, r) => add(P, text, { type: 'match', m, rows: r + 1, hl: r, data: true }));
+    b.close.forEach(([r, text, hl, verdict]) => add(role(r), text, { type: 'match', m, rows: 3, hl, verdict: !!verdict }));
+  });
+
+  // KAPANIŞ
+  add(0, "Özetleyelim: Bayern kazanır, Villarreal kazanır, Barcelona – City'de iki buçuk üst. Hocam, son söz?", { type: 'outro' });
+  add(1, 'Bunlar ihtimal, kesinlik değil. Keyifle izleyin, sorumlu oynayın.', { type: 'outro' });
+  add(0, "Maç Masası'ndan bu akşamlık bu kadar. İyi seyirler!", { type: 'outro' });
+
+  window.SCRIPT = L;
+  window.MATCHES = MATCHES;
+  window.PRESENTERS = presenters;
+  window.CHAR_NAMES = NAMES;
+})();

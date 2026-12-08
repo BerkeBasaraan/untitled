@@ -123,6 +123,7 @@
   </g>
 
   <rect width="1280" height="720" fill="url(#vignette)" pointer-events="none"/>
+  <g id="panel" font-family="Liberation Sans, DejaVu Sans, Arial, sans-serif"></g>
 </svg>
 
 <script src="script.js"></script>
@@ -278,7 +279,7 @@ const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a), 0, 1); return x
 const lerp = (a, b, k) => a + (b - a) * k;
 const env = (u, D, r = 0.25) => smooth(0, r, u) * (1 - smooth(D - r, D, u));
 
-const LEAD = 1.0, GAP = 0.35, TAIL = 1.5, PAUSE = 0.24;
+const LEAD = 2.0, GAP = 0.35, TAIL = 2.5, PAUSE = 0.24;
 const estDur = txt => Math.max(1.6, txt.split(/\s+/).length / 2.3 + 0.4);
 let cursor = LEAD;
 const LINES = SCRIPT.map((l, n) => {
@@ -292,7 +293,7 @@ const LINES = SCRIPT.map((l, n) => {
   return o;
 });
 const T = cursor - GAP + TAIL;
-window.TIMELINE = { T, lines: LINES.map(l => ({ n: l.n, speaker: l.s, start: +l.start.toFixed(2), end: +l.end.toFixed(2), shot: l.shot, text: l.text })) };
+window.TIMELINE = { T, lines: LINES.map(l => ({ n: l.n, speaker: l.s, start: +l.start.toFixed(2), end: +l.end.toFixed(2), panel: l.panel, text: l.text })), presenters: window.PRESENTERS };
 
 function lineAt(t) {
   let k = 0;
@@ -321,21 +322,120 @@ function lookDir(i, s) {
   return Math.sign(chars[s].x - chars[i].x);
 }
 
-// kamera planları
-const SHOTS = {
-  wide:    p => ({ cx: 640, cy: 360, z: 1 + 0.05 * p }),
-  widePan: p => ({ cx: 600 + 80 * p, cy: 350, z: 1.12 }),
-  cuL:     p => ({ cx: 270, cy: 290, z: 2.5 + 0.08 * p }),
-  cuM:     p => ({ cx: 640, cy: 290, z: 2.5 + 0.08 * p }),
-  cuR:     p => ({ cx: 1010, cy: 290, z: 2.5 + 0.08 * p }),
-  twoLM:   p => ({ cx: 445, cy: 310, z: 1.75 }),
-  twoMR:   p => ({ cx: 835, cy: 310, z: 1.75 })
-};
-function camera(line, p, t) {
-  let { cx, cy, z } = CAM_WIDE ? { cx: 640, cy: 360, z: 1 } : (SHOTS[line.shot] || SHOTS.wide)(clamp(p, 0, 1));
-  if (z > 1.3) { cx += 4 * Math.sin(W(5) * t); cy += 3 * Math.sin(W(7) * t + 1); } // elde kamera hissi
+// ---------- kamera: konuşana yakın plan, panel boş tarafta ----------
+const PANEL_SIDE = [1, -1, -1];           // +1 = panel sağda (karakter solda)
+const inShow = t => !CAM_WIDE && t >= LINES[0].start - 0.02 && t <= LINES[LINES.length - 1].end + 0.6;
+function camera(t) {
+  let cx = 640, cy = 360, z = 1;
+  if (inShow(t)) {
+    const line = LINES[lineAt(t)], c = chars[line.s], side = PANEL_SIDE[line.s];
+    const p = clamp((t - line.start) / (line.D + GAP), 0, 1);
+    z = 2.3 + 0.07 * p;
+    const sx = 640 - side * 310;            // karakterin ekrandaki x'i
+    cx = c.x - (sx - 640) / z; cy = 300;
+    cx += 3 * Math.sin(W(5) * t); cy += 2.5 * Math.sin(W(7) * t + 1);
+  } else if (t > LINES[0].start) {
+    z = 1 + 0.03 * smooth(LINES[LINES.length - 1].end, T, t);
+  } else z = 1 + 0.04 * (t / LINES[0].start);
   cx = clamp(cx, 640 / z, 1280 - 640 / z); cy = clamp(cy, 360 / z, 720 - 360 / z);
   $('world').setAttribute('transform', `translate(640,360) scale(${z.toFixed(4)}) translate(${(-cx).toFixed(2)},${(-cy).toFixed(2)})`);
+}
+
+// ---------- veri paneli ----------
+const PW = 520, PH = 470;
+const xe = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function wrap(text, max) {
+  const out = []; let cur = '';
+  for (const w of text.split(' ')) { if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }
+  if (cur) out.push(cur); return out;
+}
+const panelKey = l => l ? `${l.panel.type}|${l.panel.m}|${PANEL_SIDE[l.s]}` : '';
+function frame(title, sub) {
+  return `<rect width="${PW}" height="${PH}" rx="20" fill="#0b1033" fill-opacity=".97" stroke="#ffffff" stroke-opacity=".14" stroke-width="2"/>
+    <rect x="0" y="0" width="${PW}" height="8" rx="4" fill="#ff2e63"/>
+    <text x="30" y="44" font-size="14" font-weight="bold" fill="#ff8fb0" letter-spacing="2">${xe(sub)}</text>
+    ${title ? `<text x="30" y="86" font-size="30" font-weight="bold" fill="#fff">${xe(title)}</text>` : ''}`;
+}
+function listPanel(kind, t0, t) {
+  const intro = kind === 'intro';
+  let out = frame(intro ? 'BU AKŞAM MASADA' : 'GÜNÜN 3 TERCİHİ', intro ? 'UEFA ŞAMPİYONLAR LİGİ · 6. HAFTA' : 'MAÇ MASASI · ÖZET');
+  MATCHES.forEach((m, i) => {
+    const a = smooth(t0 + 0.6 + i * 0.6, t0 + 0.9 + i * 0.6, t), y = 120 + i * 108;
+    const time = m.league.split('· ')[1];
+    out += `<g opacity="${a.toFixed(3)}" transform="translate(${((1 - a) * 30).toFixed(1)},${y})">
+      <rect x="20" y="0" width="480" height="94" rx="12" fill="#ffffff" fill-opacity=".06"/>
+      <rect x="20" y="0" width="8" height="94" rx="4" fill="${m.hc}"/>
+      <text x="46" y="38" font-size="22" font-weight="bold" fill="#fff">${xe(m.home)} – ${xe(m.away)}</text>
+      ${intro
+        ? `<rect x="46" y="54" width="72" height="28" rx="6" fill="#ff2e63"/><text x="82" y="74" text-anchor="middle" font-size="17" font-weight="bold" fill="#fff">${time}</text>
+           <text x="132" y="74" font-size="16" fill="#9fb0ff">Kritik 3 veri · tercih</text>`
+        : `<rect x="46" y="52" width="${Math.min(430, 26 + m.pick.length * 11)}" height="32" rx="8" fill="#0e7a4b"/>
+           <text x="60" y="74" font-size="18" font-weight="bold" fill="#fff">✓ ${xe(m.pick)}</text>`}
+    </g>`;
+  });
+  if (!intro) out += `<text x="${PW / 2}" y="${PH - 22}" text-anchor="middle" font-size="14" fill="#9fb0ff">Futbolda kesinlik yoktur · sorumlu oynayın</text>`;
+  return out;
+}
+function matchPanel(line, u) {
+  const P = line.panel, m = MATCHES[P.m];
+  let out = frame('', m.league);
+  out += `<text x="30" y="88" font-size="25" font-weight="bold" fill="#fff">${xe(m.home)}</text>
+    <rect x="30" y="98" width="60" height="6" rx="3" fill="${m.hc}"/>
+    <text x="${PW - 30}" y="88" text-anchor="end" font-size="25" font-weight="bold" fill="#fff">${xe(m.away)}</text>
+    <rect x="${PW - 90}" y="98" width="60" height="6" rx="3" fill="${m.ac}"/>`;
+  m.rows.forEach((r, i) => {
+    const y = 122 + i * 92, open = i < P.rows;
+    const a = !open ? 0 : (P.data && i === P.rows - 1) ? smooth(0, 0.45, u) : 1;
+    const hl = i === P.hl ? (P.data && i === P.rows - 1 ? a : 1) : 0;
+    out += `<g transform="translate(0,${y})">
+      <rect x="20" y="0" width="480" height="82" rx="10" fill="${hl ? '#ff2e63' : '#ffffff'}" fill-opacity="${hl ? (0.08 + 0.12 * hl).toFixed(3) : '.05'}" stroke="#ff2e63" stroke-opacity="${(hl * 0.9).toFixed(2)}" stroke-width="2"/>
+      <text x="${PW / 2}" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#9fb0ff" letter-spacing="1.5">${xe(r.label)}</text>`;
+    if (!open || a < 1) out += `<g opacity="${(1 - a).toFixed(3)}" fill="#ffffff" fill-opacity=".25">
+        <circle cx="44" cy="54" r="5"/><circle cx="60" cy="54" r="5"/><circle cx="76" cy="54" r="5"/>
+        <circle cx="444" cy="54" r="5"/><circle cx="460" cy="54" r="5"/><circle cx="476" cy="54" r="5"/></g>`;
+    if (open) {
+      out += `<g opacity="${a.toFixed(3)}">`;
+      if (r.span) {
+        out += `<text x="${PW / 2}" y="68" text-anchor="middle" font-size="38" font-weight="bold" fill="#3fd68a">${xe(r.span)}</text>`;
+      } else if (r.hv != null) {
+        const hw = r.lowBetter ? r.hv < r.av : r.hv > r.av;
+        const mx = Math.max(r.hv, r.av), L = 120 * a;
+        out += `<text x="36" y="66" font-size="34" font-weight="bold" fill="${hw ? '#3fd68a' : '#fff'}">${xe(r.h)}</text>
+          <text x="${PW - 36}" y="66" text-anchor="end" font-size="34" font-weight="bold" fill="${!hw ? '#3fd68a' : '#fff'}">${xe(r.a)}</text>
+          <rect x="${(PW / 2 - 8 - L * r.hv / mx).toFixed(1)}" y="44" width="${(L * r.hv / mx).toFixed(1)}" height="12" rx="6" fill="${m.hc}"/>
+          <rect x="${PW / 2 + 8}" y="44" width="${(L * r.av / mx).toFixed(1)}" height="12" rx="6" fill="${m.ac}"/>`;
+      } else {
+        wrap(r.h, 22).slice(0, 2).forEach((ln, j) => out += `<text x="36" y="${50 + j * 20}" font-size="16" font-weight="bold" fill="#fff">${xe(ln)}</text>`);
+        wrap(r.a, 22).slice(0, 2).forEach((ln, j) => out += `<text x="${PW - 36}" y="${50 + j * 20}" text-anchor="end" font-size="16" font-weight="bold" fill="#fff">${xe(ln)}</text>`);
+      }
+      out += `</g>`;
+    }
+    out += `</g>`;
+  });
+  if (P.verdict) {
+    const a = smooth(0.2, 0.6, u);
+    out += `<g opacity="${a.toFixed(3)}" transform="translate(${PW / 2},${PH - 44}) scale(${(0.85 + 0.15 * a).toFixed(3)})">
+      <rect x="-240" y="-26" width="480" height="52" rx="12" fill="#0e7a4b"/>
+      <text x="0" y="9" text-anchor="middle" font-size="22" font-weight="bold" fill="#fff">TERCİH · ${xe(m.pick)}</text></g>`;
+  } else if (P.rows === 3) {
+    out += `<text x="${PW / 2}" y="${PH - 36}" text-anchor="middle" font-size="15" fill="#9fb0ff">Kritik veriler tamam · tercih birazdan</text>`;
+  } else if (P.data) {
+    out += `<text x="${PW / 2}" y="${PH - 36}" text-anchor="middle" font-size="15" fill="#ffd2df">Kritik veriler · ${P.rows}/3 · sunan: ${xe(CHAR_NAMES[line.s])}</text>`;
+  }
+  return out;
+}
+function renderPanel(t) {
+  const g = $('panel');
+  if (!inShow(t)) { g.setAttribute('opacity', 0); return; }
+  const k = lineAt(t), line = LINES[k], u = t - line.start;
+  const side = PANEL_SIDE[line.s];
+  const fresh = panelKey(line) !== panelKey(LINES[k - 1]);
+  const a = fresh ? smooth(0, 0.35, u) : 1;
+  const x = side > 0 ? 1280 - 60 - PW : 60, y = 110;
+  g.setAttribute('opacity', a.toFixed(3));
+  g.setAttribute('transform', `translate(${(x + side * (1 - a) * 70).toFixed(1)},${y})`);
+  let t0 = line.start; for (let j = k; j >= 0 && LINES[j].panel.type === line.panel.type; j--) t0 = LINES[j].start;
+  g.innerHTML = line.panel.type === 'match' ? matchPanel(line, u) : listPanel(line.panel.type, t0, t);
 }
 
 function renderAt(t) {
@@ -393,7 +493,8 @@ function renderAt(t) {
   $('sweepBar').setAttribute('x', (-300 + 1900 * ((t / 9) % 1)).toFixed(1));
   $('leds').setAttribute('opacity', (0.7 + 0.3 * Math.sin(W(8) * t)).toFixed(3));
 
-  camera(line, (t - line.start) / (D + GAP), t);
+  camera(t);
+  renderPanel(t);
 }
 
 window.renderAt = renderAt;
