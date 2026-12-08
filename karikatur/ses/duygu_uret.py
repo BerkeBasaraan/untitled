@@ -2,7 +2,7 @@
 Kullanım: python duygu_uret.py referans.wav cikti_klasoru
 exaggeration: duygu yoğunluğu (0.5 nötr, 0.8-1.2 coşkulu)
 cfg_weight: düşük değer daha serbest ve canlı tempo (0.3 civarı)"""
-import sys, torch, torchaudio
+import sys, torch, soundfile as sf
 from chatterbox.mtl_tts import ChatterboxMultilingualTTS
 
 ref, out = sys.argv[1], sys.argv[2]
@@ -23,4 +23,4 @@ for name, text in LINES.items():
         torch.manual_seed(7)
         wav = m.generate(text, language_id="tr", audio_prompt_path=ref, **kw)
         p = f"{out}/{name}_{sname}.wav"
-        torchaudio.save(p, wav.cpu(), m.sr); print(p, flush=True)
+        sf.write(p, wav.squeeze().cpu().numpy(), m.sr); print(p, flush=True)
