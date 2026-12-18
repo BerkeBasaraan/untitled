@@ -1,0 +1,49 @@
+name: LinkedIn yeni ilan botu
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # her 5 dakikada bir (GitHub bazen birkaç dakika geciktirir)
+  workflow_dispatch: {}      # Actions sekmesinden elle çalıştırmak için
+
+concurrency:
+  group: job-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: job_bot
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: job_bot/requirements.txt
+
+      - run: pip install -r requirements.txt
+
+      # Daha önce gönderilen ilanların listesini turlar arasında sakla.
+      - name: Gönderilen ilan kaydını geri yükle
+        uses: actions/cache/restore@v4
+        with:
+          path: job_bot/data/seen.json
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+
+      - name: Botu çalıştır
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m job_bot
+
+      - name: Gönderilen ilan kaydını sakla
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: job_bot/data/seen.json
+          key: seen-${{ github.run_id }}

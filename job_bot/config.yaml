@@ -1,0 +1,52 @@
+# ------------------------------------------------------------------
+#  LinkedIn Yeni İlan Botu – Ayarlar
+#  Gizli bilgiler (Telegram token vb.) BURAYA YAZILMAZ; onlar ortam
+#  değişkeni / GitHub Secrets ile gelir.
+# ------------------------------------------------------------------
+
+# LinkedIn'de yapılacak aramalar. Her arama her turda 1 istek demek;
+# az ve geniş arama yapmak daha iyi (OR ile birleştirebilirsin).
+searches:
+  - keywords: "java OR kotlin OR android OR backend"
+    location: "Istanbul, Turkey"
+  - keywords: "java OR kotlin OR android OR backend"
+    location: "Turkey"
+    remote_only: true
+
+# Son kaç saniyede yayınlanan ilanlara bakılsın. Bot 5 dakikada bir
+# çalışsa da LinkedIn ilanları birkaç dakika gecikmeli listeleyebiliyor;
+# 1 saatlik pencere + "daha önce gönderildi" kaydı sayesinde hiçbir ilan
+# kaçmaz ve hiçbir ilan iki kez gelmez.
+posted_within_seconds: 3600
+
+# İlan başlığında bunlardan en az biri geçmeli (büyük/küçük harf fark etmez).
+# Boş liste = başlık filtresi yok.
+title_keywords:
+  - java
+  - kotlin
+  - android
+  - backend
+  - software
+  - yazılım
+  - developer
+  - engineer
+
+# Başlıkta bunlardan biri geçerse ilan elenir.
+exclude_keywords:
+  - senior
+  - sr.
+  - lead
+  - principal
+  - staff
+  - manager
+  - müdür
+
+# Hariç tutulacak şirketler (ör. sürekli spam ilan atan danışmanlık firmaları).
+exclude_companies: []
+
+# Tek turda gönderilecek en fazla bildirim (ilk çalıştırmada bildirim
+# yağmuru olmasın diye).
+max_notifications_per_run: 15
+
+# Aramalar arasında beklenecek saniye (LinkedIn'i yormamak için).
+delay_between_searches: 3
