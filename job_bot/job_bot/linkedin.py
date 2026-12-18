@@ -72,15 +72,28 @@ def parse_cards(html: str) -> list[Job]:
     return jobs
 
 
+def _get_with_retry(session: requests.Session, url: str,
+                    waits: tuple[int, ...] = (4, 10)) -> requests.Response | None:
+    """LinkedIn ara sıra 429 döner; biraz bekleyip tekrar dene."""
+    for wait in (*waits, None):
+        resp = session.get(url, headers=HEADERS, timeout=20)
+        if resp.status_code != 429:
+            return resp
+        if wait is None:
+            return None
+        time.sleep(wait)
+
+
 def fetch(search: dict, posted_within: int, session: requests.Session | None = None) -> list[Job]:
     session = session or requests.Session()
     found: dict[str, Job] = {}
     for page in range(MAX_PAGES):
         url = build_url(search["keywords"], search.get("location", ""), posted_within,
                         search.get("remote_only", False), start=page * PAGE_SIZE)
-        resp = session.get(url, headers=HEADERS, timeout=20)
-        if resp.status_code == 429:
-            raise RuntimeError("LinkedIn çok fazla istek dedi (429). Aralığı büyüt.")
+        resp = _get_with_retry(session, url)
+        if resp is None:
+            print("LinkedIn şu an 429 (çok fazla istek) diyor; sonraki turda tekrar denenecek.")
+            break
         if resp.status_code >= 400:
             # Sayfa sonuna gelindiğinde LinkedIn bazen 400 döner.
             break
