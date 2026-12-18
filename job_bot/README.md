@@ -33,7 +33,7 @@ anahtar kelimelerine uyanları **Telegram'dan** sana gönderir. Aynı ilan iki k
 1. Repo → **Settings → Secrets and variables → Actions → New repository secret**:
    - `TELEGRAM_BOT_TOKEN` = BotFather'ın verdiği token
    - `TELEGRAM_CHAT_ID` = chat id'n
-2. Bu dosyalar **ana dala (main)** gelmeli: GitHub zamanlanmış görevleri
+2. Bu dosyalar **ana dala (master)** gelmeli: GitHub zamanlanmış görevleri
    sadece ana daldan çalıştırır.
 3. **Actions** sekmesi → "LinkedIn yeni ilan botu" → **Run workflow** ile ilk denemeyi yap.
 
